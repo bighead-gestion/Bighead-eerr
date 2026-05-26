@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Big Head BCN · Sistema v9</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg:#0a0c10;
+  --surface:#111318;
+  --surface2:#181c24;
+  --surface3:#1e232e;
+  --border:#252b38;
+  --border2:#2e3545;
+  --text:#dde1ec;
+  --text2:#9aa0b4;
+  --text3:#636b82;
+  --accent:#f5a623;
+  --accent2:#ff6b35;
+  --green:#27c97e;
+  --red:#f04a5e;
+  --amber:#f5a623;
+  --blue:#4d9eff;
+  --purple:#9b6dff;
+  --teal:#2dcfb3;
+  --fm:'DM Mono',monospace;
+  --ff:'DM Sans',sans-serif;
+  --radius:10px;
+  --shadow:0 2px 12px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--ff);font-size:14px;display:flex}
+
+/* ── SIDEBAR ── */
+.sidebar{width:220px;min-width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;transition:width .2s}
+.logo-wrap{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.logo-icon{font-size:28px;margin-bottom:6px}
+.logo-name{font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.3px}
+.logo-tagline{font-size:11px;color:var(--text3);margin-top:1px}
+.nav-group{padding:12px 8px 4px}
+.nav-group-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;padding:0 8px;margin-bottom:4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all .15s;margin-bottom:1px}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:rgba(245,166,35,.12);color:var(--accent)}
+.nav-item .ni{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px}
+
+/* ── MAIN ── */
+main{flex:1;overflow-y:auto;background:var(--bg)}
+.page{display:none;padding:28px;min-height:100%}
+.page.active{display:block}
+
+/* ── PAGE HEADER ── */
+.ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;gap:16px;flex-wrap:wrap}
+.ph-left{}
+.pt{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.ps{font-size:12px;color:var(--text3);margin-top:3px}
+.ph-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ── PERIOD SELECTOR ── */
+.period-bar{display:flex;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:6px 10px;flex-wrap:wrap}
+.period-bar input[type=date]{background:transparent;border:none;color:var(--text);font-size:12px;font-family:var(--ff);padding:2px 4px}
+.period-bar input[type=date]:focus{outline:none}
+.period-sep{color:var(--text3);font-size:12px}
+.period-btn{padding:4px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s}
+.period-btn:hover,.period-btn.active{background:rgba(245,166,35,.15);border-color:var(--amber);color:var(--amber)}
+
+/* ── MONTH TABS ── */
+.month-tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid var(--border);padding-bottom:0}
+.month-tab{padding:8px 18px;cursor:pointer;font-size:12px;font-weight:600;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;border-radius:6px 6px 0 0}
+.month-tab:hover{color:var(--text2)}
+.month-tab.active{color:var(--accent);border-bottom-color:var(--accent);background:rgba(245,166,35,.05)}
+
+/* ── SECTION TABS ── */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tab{padding:8px 14px;cursor:pointer;font-size:12px;font-weight:500;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab:hover{color:var(--text2)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-pane{display:none}.tab-pane.active{display:block}
+
+/* ── METRICS ── */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:20px}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;position:relative;overflow:hidden}
+.metric::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.metric.good::before{background:var(--green)}
+.metric.warn::before{background:var(--amber)}
+.metric.bad::before{background:var(--red)}
+.metric.info::before{background:var(--blue)}
+.metric.good{border-color:rgba(39,201,126,.2)}
+.metric.warn{border-color:rgba(245,166,35,.2)}
+.metric.bad{border-color:rgba(240,74,94,.2)}
+.metric.info{border-color:rgba(77,158,255,.2)}
+.ml{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.mv{font-size:24px;font-weight:700;font-family:var(--fm);line-height:1;letter-spacing:-.5px}
+.md{font-size:11px;color:var(--text3);margin-top:5px}
+.md.up{color:var(--green)}.md.dn{color:var(--red)}.md.warn{color:var(--amber)}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-title .ct-badge{font-size:10px;background:var(--surface2);border:1px solid var(--border2);border-radius:4px;padding:2px 6px;text-transform:none;letter-spacing:0;color:var(--text2)}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.g13{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-bottom:16px}
+.g31{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:1100px){.g2,.g3,.g13,.g31{grid-template-columns:1fr}}
+
+/* ── TABLE ── */
+.tw{overflow-x:auto;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead tr{border-bottom:1px solid var(--border2)}
+th{text-align:left;padding:8px 12px;color:var(--text3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid rgba(37,43,56,.6);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--surface2)}
+.tr-total td{border-top:1px solid var(--border2);font-weight:700;background:var(--surface2)}
+.tr-subtotal td{border-top:1px solid rgba(37,43,56,.4);font-weight:600;color:var(--text2)}
+
+/* ── BADGES ── */
+.b{display:inline-flex;align-items:center;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600;white-space:nowrap}
+.bok{background:rgba(39,201,126,.12);color:var(--green);border:1px solid rgba(39,201,126,.2)}
+.bwn{background:rgba(245,166,35,.12);color:var(--amber);border:1px solid rgba(245,166,35,.2)}
+.bbd{background:rgba(240,74,94,.12);color:var(--red);border:1px solid rgba(240,74,94,.2)}
+.bbl{background:rgba(77,158,255,.12);color:var(--blue);border:1px solid rgba(77,158,255,.2)}
+.bpu{background:rgba(155,109,255,.12);color:var(--purple);border:1px solid rgba(155,109,255,.2)}
+.bte{background:rgba(45,207,179,.12);color:var(--teal);border:1px solid rgba(45,207,179,.2)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;font-family:var(--ff);transition:all .15s;white-space:nowrap}
+.btn:hover{background:var(--surface3);color:var(--text)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#000}
+.btn-primary:hover{opacity:.9;color:#000}
+.btn-sm{padding:4px 10px;font-size:11px}
+.btn-icon{padding:6px;min-width:32px;justify-content:center}
+
+/* ── FORMS ── */
+.form-group{margin-bottom:12px}
+.form-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;display:block}
+.form-input{width:100%;background:var(--surface2);border:1px solid var(--border2);color:var(--text);border-radius:7px;padding:8px 11px;font-size:13px;font-family:var(--ff);transition:border-color .15s}
+.form-input:focus{outline:none;border-color:var(--amber)}
+.form-input::placeholder{color:var(--text3)}
+.form-row{display:grid;gap:12px;margin-bottom:12px}
+.form-row-2{grid-template-columns:1fr 1fr}
+.form-row-3{grid-template-columns:1fr 1fr 1fr}
+.form-row-4{grid-template-columns:1fr 1fr 1fr 1fr}
+select.form-input{cursor:pointer}
+
+/* ── ALERTS ── */
+.alert{display:flex;gap:10px;padding:11px 14px;border-radius:8px;margin-bottom:8px;font-size:12px;line-height:1.5}
+.alert-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+.alert strong{font-weight:700;display:block;margin-bottom:1px}
+.ag{background:rgba(39,201,126,.07);border:1px solid rgba(39,201,126,.2)}
+.aw{background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.2)}
+.ar{background:rgba(240,74,94,.07);border:1px solid rgba(240,74,94,.2)}
+.ab{background:rgba(77,158,255,.07);border:1px solid rgba(77,158,255,.2)}
+
+/* ── BAR CHARTS ── */
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.bar-label{font-size:11px;color:var(--text3);text-align:right;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;height:20px;background:rgba(255,255,255,.04);border-radius:5px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:5px;transition:width .5s ease}
+.bar-obj-line{position:absolute;top:0;width:1px;height:100%;background:rgba(255,255,255,.15)}
+.bar-val{font-size:12px;font-family:var(--fm);text-align:right;flex-shrink:0;min-width:62px}
+
+/* ── DOW CHART ── */
+.dow-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.dow-col{text-align:center}
+.dow-bar-wrap{height:90px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:5px}
+.dow-bar{width:32px;border-radius:5px 5px 0 0;min-height:3px;transition:height .4s ease}
+.dow-label{font-size:10px;color:var(--text3);font-weight:600}
+.dow-val{font-size:10px;font-family:var(--fm);color:var(--text2);margin-top:2px}
+.dow-cnt{font-size:9px;color:var(--text3)}
+
+/* ── EERR TABLE ── */
+.eerr-table{width:100%;border-collapse:collapse;font-size:12px}
+.eerr-table th{background:var(--surface2);padding:10px 14px;font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border2)}
+.eerr-table th.col-mes{text-align:right;min-width:110px}
+.eerr-table td{padding:8px 14px;border-bottom:1px solid rgba(37,43,56,.4)}
+.eerr-table td.val{text-align:right;font-family:var(--fm)}
+.eerr-table .section-header td{background:var(--surface2);font-weight:700;font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;padding:10px 14px}
+.eerr-table .row-sub td{padding-left:28px;color:var(--text2)}
+.eerr-table .row-total td{font-weight:700;border-top:2px solid var(--border2);background:rgba(245,166,35,.04)}
+.eerr-table .row-ebitda td{font-weight:700;font-size:14px;border-top:2px solid var(--border2);border-bottom:2px solid var(--border2);background:rgba(39,201,126,.05)}
+.eerr-table tr:hover td{background:rgba(255,255,255,.02)}
+
+/* ── STOCK ── */
+.stock-item{display:grid;grid-template-columns:2fr 120px 100px 100px 90px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(37,43,56,.4);font-size:12px}
+.stock-item:last-child{border-bottom:none}
+.stock-header-row{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.4px;padding:0 0 8px;border-bottom:1px solid var(--border2)}
+.stock-minbar{height:5px;background:var(--border2);border-radius:3px;overflow:hidden;margin-top:3px}
+.stock-minbar-fill{height:100%;border-radius:3px}
+
+/* ── TOP PRODUCTS ── */
+.prod-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(37,43,56,.4)}
+.prod-item:last-child{border-bottom:none}
+.prod-rank{font-size:10px;color:var(--text3);font-family:var(--fm);width:20px;flex-shrink:0}
+.prod-info{flex:1;min-width:0}
+.prod-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prod-sub{font-size:10px;color:var(--text3)}
+.prod-vals{text-align:right;flex-shrink:0}
+.prod-bruto{font-size:13px;font-family:var(--fm);font-weight:600}
+.prod-uds{font-size:10px;color:var(--text3)}
+
+/* ── CAJA ── */
+.caja-display{font-size:36px;font-family:var(--fm);font-weight:700;text-align:center;padding:20px;color:var(--accent)}
+.caja-diff{font-size:14px;font-family:var(--fm);font-weight:600;text-align:center;margin-top:-8px;margin-bottom:16px}
+
+/* ── INVERSORES ── */
+.inv-card{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:16px}
+.inv-name{font-size:16px;font-weight:700;margin-bottom:2px}
+.inv-role{font-size:11px;color:var(--text3);margin-bottom:12px}
+.inv-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(37,43,56,.4);font-size:12px}
+.inv-row:last-of-type{border-bottom:none}
+.inv-progress{height:4px;background:var(--border2);border-radius:2px;overflow:hidden;margin:10px 0}
+.inv-progress-fill{height:100%;border-radius:2px;transition:width .5s}
+
+/* ── REC ── */
+.rec{padding:11px 14px;border-radius:8px;margin-bottom:8px;background:var(--surface2);border:1px solid var(--border2)}
+.rec.rb{border-left:3px solid var(--red)}
+.rec.rw{border-left:3px solid var(--amber)}
+.rec.rg{border-left:3px solid var(--green)}
+.rec.rb_{border-left:3px solid var(--blue)}
+.rec-title{font-size:13px;font-weight:700;margin-bottom:3px}
+.rec-body{font-size:12px;color:var(--text3);line-height:1.5}
+
+.chk{display:flex;flex-direction:column;gap:8px}
+.chk label{display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;color:var(--text2)}
+.chk input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px;flex-shrink:0}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── v9 NEW STYLES ── */
+.ocr-drop{border:2px dashed var(--border2);border-radius:var(--radius);padding:32px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:12px}
+.ocr-drop:hover,.ocr-drop.dragging{border-color:var(--amber);background:rgba(245,166,35,.04)}
+.ocr-icon{font-size:36px;margin-bottom:10px}
+.ocr-title{font-size:15px;font-weight:700;margin-bottom:4px}
+.ocr-sub{font-size:12px;color:var(--t2)}
+.ocr-spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--amber);border-radius:50%;animation:ocrspin .8s linear infinite;margin:0 auto 10px}
+@keyframes ocrspin{to{transform:rotate(360deg)}}
+.bi-bar-group{display:flex;align-items:flex-end;gap:4px;height:130px}
+.bi-bar{flex:1;border-radius:4px 4px 0 0;min-height:2px;transition:height .5s ease;cursor:pointer}
+.bi-bar:hover{opacity:.8}
+.bi-labels{display:flex;gap:4px;margin-top:6px}
+.bi-label{flex:1;text-align:center;font-size:10px;color:var(--t2);font-family:var(--fm)}
+.esc-card{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px;transition:border-color .2s}
+.esc-card:hover{border-color:var(--amber)}
+.esc-name{font-size:14px;font-weight:700;margin-bottom:4px}
+.esc-pvp{font-size:20px;font-weight:700;font-family:var(--fm);color:var(--amber)}
+.esc-fc{font-size:12px;color:var(--t2);font-family:var(--fm);margin-top:3px}
+.esc-ing{font-size:11px;color:var(--t2);margin-top:8px}
+.esc-alert{font-size:11px;color:var(--red);margin-top:5px;font-family:var(--fm)}
+.price-hist{display:flex;align-items:flex-end;gap:2px;height:40px;margin-top:6px}
+.ph-bar{flex:1;border-radius:2px 2px 0 0;min-height:2px;opacity:.8}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<nav class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-icon">🍔</div>
+    <div class="logo-name">Big Head BCN</div>
+    <div class="logo-tagline">Sistema de gestión v8</div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Visión general</div>
+    <div class="nav-item active" onclick="goTo('dashboard',this)"><span class="ni">◈</span>Dashboard</div>
+    <div class="nav-item" onclick="goTo('bi',this)"><span class="ni">📊</span>Business Intel</div>
+  <div class="nav-item" onclick="goTo('eerr',this)"><span class="ni">≡</span>EERR mensual</div>
+    <div class="nav-item" onclick="goTo('ventas',this)"><span class="ni">↗</span>Ventas</div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Control diario</div>
+    <div class="nav-item" onclick="goTo('ocr',this)"><span class="ni">🤖</span>OCR Facturas <span class="nav-badge">IA</span></div>
+  <div class="nav-item" onclick="goTo('gastos',this)"><span class="ni">📋</span>Gastos <span class="nav-badge" id="nb-gastos">2</span></div>
+    <div class="nav-item" onclick="goTo('caja',this)"><span class="ni">💵</span>Caja</div>
+    <div class="nav-item" onclick="goTo('iva',this)"><span class="ni">%</span>IVA trimestral</div>
+    <div class="nav-item" onclick="goTo('stock',this)"><span class="ni">📦</span>Stock</div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Negocio</div>
+    <div class="nav-item" onclick="goTo('escandallos',this)"><span class="ni">⊞</span>Escandallos</div>
+    <div class="nav-item" onclick="goTo('proveedores',this)"><span class="ni">🤝</span>Proveedores</div>
+    <div class="nav-item" onclick="goTo('inversores',this)"><span class="ni">◉</span>Inversores</div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Análisis</div>
+    <div class="nav-item" onclick="goTo('recomendaciones',this)"><span class="ni">✦</span>Recomendaciones</div>
+  </div>
+</nav>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<main>
+
+<!-- ══ DASHBOARD ══ -->
+<section class="page active" id="page-dashboard">
+  <div class="ph">
+    <div class="ph-left">
+      <div class="pt">Dashboard</div>
+      <div class="ps" id="dash-sub">Datos reales SumUp · 23 abr – 21 may 2026</div>
+    </div>
+    <div class="ph-actions">
+      <div class="period-bar">
+        <input type="date" id="f-desde" value="2026-04-23">
+        <span class="period-sep">→</span>
+        <input type="date" id="f-hasta" value="2026-05-21">
+        <button class="period-btn" onclick="setPeriod('abr')">Abr</button>
+        <button class="period-btn" onclick="setPeriod('may')">May</button>
+        <button class="period-btn active" onclick="setPeriod('todo')">Todo</button>
+        <button class="btn btn-primary" onclick="dashUpdate()">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="metrics" id="dash-metrics">
+    <div class="metric" id="dm-bruto"><div class="ml">Ventas brutas</div><div class="mv" id="d-bruto">—</div><div class="md" id="d-bruto-s">—</div></div>
+    <div class="metric" id="dm-neto"><div class="ml">Ventas netas</div><div class="mv" id="d-neto">—</div><div class="md" id="d-neto-s">—</div></div>
+    <div class="metric" id="dm-media"><div class="ml">Media diaria</div><div class="mv" id="d-media">—</div><div class="md" id="d-media-s">—</div></div>
+    <div class="metric" id="dm-dias"><div class="ml">Días abiertos</div><div class="mv" id="d-dias">—</div><div class="md" id="d-dias-s">—</div></div>
+    <div class="metric warn"><div class="ml">Costos fijos/mes</div><div class="mv">€10.423</div><div class="md warn">Personal + alquiler + estructura</div></div>
+    <div class="metric bad"><div class="ml">IRPF pte alquiler</div><div class="mv">~€920</div><div class="md dn">4 meses · ene–abr</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">📈 Ventas por día <span id="chart-periodo" class="ct-badge"></span></div>
+      <div id="dash-chart"></div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">📅 Promedio por día de semana</div>
+        <div class="dow-grid" id="dow-chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🍔 Top burgers del período</div>
+        <div id="top-burgers"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">📋 Detalle días</div>
+      <div class="tw"><table>
+        <thead><tr><th>Fecha</th><th>Día</th><th>Bruto</th><th>Neto</th><th>vs €1.000</th></tr></thead>
+        <tbody id="dias-table"></tbody>
+      </table></div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">⚠️ Alertas activas</div>
+        <div class="alert ar"><span class="alert-icon">🔴</span><div><strong>Factura Carnival mayo</strong>~€2.200 pagados sin factura. Llamar 658 790 888.</div></div>
+        <div class="alert ar"><span class="alert-icon">🔴</span><div><strong>Factura Coca-Cola €686,31</strong>Portal punto venta 872904. Ya descontado.</div></div>
+        <div class="alert aw"><span class="alert-icon">🟡</span><div><strong>IRPF alquiler ~€920</strong>4 meses acumulados (ene–abr). Regularizar con Gastón.</div></div>
+        <div class="alert aw"><span class="alert-icon">🟡</span><div><strong>IVA Q2 ~€1.600–1.800</strong>Vence julio 2026. Apartar ya en cuenta.</div></div>
+        <div class="alert ag"><span class="alert-icon">✅</span><div><strong>Mes 1 completado · €28.490</strong>Media €1.187/día. Por encima del break-even.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ EERR ══ -->
+<section class="page" id="page-eerr">
+  <div class="ph">
+    <div class="ph-left"><div class="pt">Estado de Resultados</div><div class="ps">Mes a mes · con costos reales</div></div>
+    <div class="ph-actions">
+      <button class="btn" onclick="exportEERR()">↓ Exportar CSV</button>
+    </div>
+  </div>
+
+  <div class="month-tabs">
+    <div class="month-tab active" onclick="showMonth('abr',this)">Abril 2026</div>
+    <div class="month-tab" onclick="showMonth('may',this)">Mayo 2026</div>
+    <div class="month-tab" onclick="showMonth('acum',this)">Acumulado</div>
+  </div>
+
+  <div id="eerr-content"></div>
+</section>
+
+<!-- ══ VENTAS ══ -->
+<section class="page" id="page-ventas">
+  <div class="ph">
+    <div class="ph-left"><div class="pt">Ventas</div><div class="ps">Datos SumUp · 23 abr – 21 may 2026</div></div>
+    <div class="ph-actions">
+      <div class="period-bar">
+        <input type="date" id="vf-desde" value="2026-04-23">
+        <span class="period-sep">→</span>
+        <input type="date" id="vf-hasta" value="2026-05-21">
+        <button class="period-btn" onclick="setVPeriod('abr')">Abr</button>
+        <button class="period-btn" onclick="setVPeriod('may')">May</button>
+        <button class="period-btn active" onclick="setVPeriod('todo')">Todo</button>
+        <button class="btn btn-primary" onclick="ventasUpdate()">Aplicar</button>
+      </div>
+      <button class="btn" onclick="exportVentasCSV()">↓ CSV</button>
+    </div>
+  </div>
+
+  <div class="metrics" id="ventas-metrics">
+    <div class="metric good"><div class="ml">Bruto período</div><div class="mv" id="v-bruto">—</div><div class="md" id="v-bruto-s">—</div></div>
+    <div class="metric"><div class="ml">Neto sin IVA</div><div class="mv" id="v-neto">—</div><div class="md" id="v-neto-s">—</div></div>
+    <div class="metric"><div class="ml">Días operativos</div><div class="mv" id="v-dias">—</div><div class="md">—</div></div>
+    <div class="metric" id="vm-media"><div class="ml">Media diaria</div><div class="mv" id="v-media">—</div><div class="md" id="v-media-s">—</div></div>
+    <div class="metric warn"><div class="ml">IVA repercutido</div><div class="mv" id="v-iva">—</div><div class="md">A declarar en modelo 303</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">📊 Productos por ingresos <span class="ct-badge" id="prod-periodo"></span></div>
+      <div id="prod-chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🏆 Ranking completo</div>
+      <div id="prod-ranking" style="max-height:360px;overflow-y:auto"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📅 Histórico diario</div>
+    <div class="tw"><table>
+      <thead><tr><th>Fecha</th><th>Día semana</th><th>Bruto</th><th>Neto</th><th>IVA</th><th>vs objetivo</th></tr></thead>
+      <tbody id="ventas-table"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ══ GASTOS ══ -->
+<section class="page" id="page-gastos">
+  <div class="ph">
+    <div class="ph-left"><div class="pt">Gastos</div><div class="ps">Cargá facturas y tickets — fijos y variables</div></div>
+    <div class="ph-actions">
+      <button class="btn btn-primary" onclick="showGastoForm()">+ Nuevo gasto</button>
+      <button class="btn" onclick="exportGastos()">↓ CSV gestor</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('gastos','todos',this)">Todos</div>
+    <div class="tab" onclick="showTab('gastos','pendientes',this)">⚠️ Sin factura</div>
+    <div class="tab" onclick="showTab('gastos','cargar',this)">+ Cargar gasto</div>
+  </div>
+
+  <div class="tab-pane active" id="tp-gastos-todos">
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
+      <select class="form-input" id="gasto-filtro-mes" style="width:140px" onchange="renderGastos()">
+        <option value="">Todos los meses</option>
+        <option value="2026-04">Abril 2026</option>
+        <option value="2026-05">Mayo 2026</option>
+      </select>
+      <select class="form-input" id="gasto-filtro-cat" style="width:160px" onchange="renderGastos()">
+        <option value="">Todas las categorías</option>
+        <option value="carne">🥩 Carne</option>
+        <option value="pan">🍞 Pan</option>
+        <option value="bebidas">🍺 Bebidas</option>
+        <option value="lacteos">🧀 Lácteos y embutidos</option>
+        <option value="makro">🛒 Makro / Varios</option>
+        <option value="packaging">📦 Packaging</option>
+        <option value="limpieza">🧹 Limpieza</option>
+        <option value="personal">👥 Personal</option>
+        <option value="alquiler">🏠 Alquiler</option>
+        <option value="seguro">🛡️ Seguros</option>
+        <option value="gestoria">📊 Gestoría</option>
+        <option value="luz">💡 Luz y gas</option>
+        <option value="marketing">📣 Marketing / Redes</option>
+        <option value="otro">📌 Otro</option>
+      </select>
+      <div style="margin-left:auto;font-size:12px;color:var(--text3)">Total filtrado: <strong id="gasto-total-filtrado" style="color:var(--text);font-family:var(--fm)">—</strong></div>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Fecha</th><th>Proveedor</th><th>Concepto</th><th>Categoría</th><th>Base</th><th>IVA</th><th>Total</th><th>Pago</th><th>Estado</th><th></th></tr></thead>
+      <tbody id="gastos-table"></tbody>
+    </table></div>
+  </div>
+
+  <div class="tab-pane" id="tp-gastos-pendientes">
+    <div class="alert ar"><span class="alert-icon">🔴</span><div><strong>Carnival mayo · ~€2.200</strong>Múltiples transferencias sin factura global. Llamar 658 790 888 y pedir factura mensual.</div></div>
+    <div class="alert ar"><span class="alert-icon">🔴</span><div><strong>Coca-Cola €686,31 · 07/05</strong>Descontado del banco. Sin factura aún. Portal punto venta 872904.</div></div>
+    <div class="alert aw"><span class="alert-icon">🟡</span><div><strong>Rebull Martin Distribucions €72,19 · 11/05</strong>Débito bancario. Pedir factura.</div></div>
+    <div class="alert aw"><span class="alert-icon">🟡</span><div><strong>Cash empleados · mensual</strong>€400 Alan + €400 Aldana = €800/mes en efectivo. Registrar con recibo firmado.</div></div>
+  </div>
+
+  <div class="tab-pane" id="tp-gastos-cargar">
+    <div class="card" style="max-width:640px">
+      <div class="card-title">Nuevo gasto</div>
+      <div class="form-row form-row-2">
+        <div class="form-group"><label class="form-label">Fecha</label><input type="date" class="form-input" id="ng-fecha"></div>
+        <div class="form-group"><label class="form-label">Proveedor</label><input type="text" class="form-input" id="ng-proveedor" placeholder="Ej: Carnival BCN"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Concepto</label><input type="text" class="form-input" id="ng-concepto" placeholder="Ej: Carne semana 22-28 mayo"></div>
+      <div class="form-row form-row-3">
+        <div class="form-group">
+          <label class="form-label">Categoría</label>
+          <select class="form-input" id="ng-cat">
+            <option value="carne">🥩 Carne</option>
+            <option value="pan">🍞 Pan</option>
+            <option value="bebidas">🍺 Bebidas</option>
+            <option value="lacteos">🧀 Lácteos y embutidos</option>
+            <option value="makro">🛒 Makro / Varios</option>
+            <option value="packaging">📦 Packaging</option>
+            <option value="limpieza">🧹 Limpieza</option>
+            <option value="personal">👥 Personal</option>
+            <option value="alquiler">🏠 Alquiler</option>
+            <option value="seguro">🛡️ Seguros</option>
+            <option value="gestoria">📊 Gestoría</option>
+            <option value="luz">💡 Luz y gas</option>
+            <option value="marketing">📣 Marketing</option>
+            <option value="otro">📌 Otro</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Base imponible €</label><input type="number" class="form-input" id="ng-base" placeholder="0.00" step="0.01"></div>
+        <div class="form-group">
+          <label class="form-label">IVA</label>
+          <select class="form-input" id="ng-iva">
+            <option value="0">Sin IVA / exento</option>
+            <option value="0.04">4%</option>
+            <option value="0.10" selected>10%</option>
+            <option value="0.21">21%</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label">Forma de pago</label>
+          <select class="form-input" id="ng-pago">
+            <option value="tarjeta">Tarjeta empresa</option>
+            <option value="banco">Transferencia banco</option>
+            <option value="domiciliacion">Domiciliación</option>
+            <option value="efectivo">Efectivo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estado</label>
+          <select class="form-input" id="ng-estado">
+            <option value="ok">✅ Con factura</option>
+            <option value="pendiente">⚠️ Sin factura aún</option>
+            <option value="revisión">🔍 Revisar</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Notas</label><input type="text" class="form-input" id="ng-notas" placeholder="Opcional"></div>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button class="btn btn-primary" onclick="addGasto()" style="flex:1">+ Cargar gasto</button>
+        <button class="btn" onclick="showTab('gastos','todos',document.querySelector(`#page-gastos .tab`))">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CAJA ══ -->
+<section class="page" id="page-caja">
+  <div class="ph">
+    <div class="ph-left"><div class="pt">Cierre de Caja</div><div class="ps">Control diario de efectivo</div></div>
+  </div>
+  <div class="g13">
+    <div>
+      <div class="card">
+        <div class="card-title">Registrar cierre de hoy</div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label class="form-label">Fecha</label><input type="date" class="form-input" id="caja-fecha"></div>
+          <div class="form-group"><label class="form-label">Efectivo contado (€)</label><input type="number" class="form-input" id="caja-efectivo" placeholder="0.00" step="0.01" style="font-size:18px;font-family:var(--fm)" oninput="calcCajaDiff()"></div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label class="form-label">SumUp efectivo del día (€)</label><input type="number" class="form-input" id="caja-sumup" placeholder="0.00" step="0.01" oninput="calcCajaDiff()"></div>
+          <div class="form-group"><label class="form-label">Notas</label><input type="text" class="form-input" id="caja-notas" placeholder="Ej: faltaban €5, propinas..."></div>
+        </div>
+        <div id="caja-diff-display" style="text-align:center;margin-bottom:12px;display:none">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:4px">DIFERENCIA</div>
+          <div id="caja-diff-val" class="caja-display" style="font-size:28px;padding:10px"></div>
+        </div>
+        <button class="btn btn-primary" onclick="addCierre()" style="width:100%">✓ Registrar cierre</button>
+      </div>
+      <div class="card">
+        <div class="card-title">ℹ️ Cómo usar</div>
+        <div class="alert ab"><span class="alert-icon">①</span><div>Al cerrar el local, contá el efectivo físico en caja.</div></div>
+        <div class="alert ab"><span class="alert-icon">②</span><div>Mirá en SumUp cuánto efectivo registró ese día.</div></div>
+        <div class="alert ab"><span class="alert-icon">③</span><div>Diferencias de hasta €5 son normales (propinas, redondeos). Más de €20, investigar.</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Historial</div>
+      <div class="tw"><table>
+        <thead><tr><th>Fecha</th><th>Contado</th><th>SumUp</th><th>Diferencia</th><th>Notas</th></tr></thead>
+        <tbody id="caja-table"><tr><td colspan="5" style="text-align:center;color:var(--text3);padding:24px">Sin cierres aún</td></tr></tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ IVA ══ -->
+<section class="page" id="page-iva">
+  <div class="ph">
+    <div class="ph-left"><div class="pt">IVA Trimestral</div><div class="ps">Control Q1 · Q2 · Q3 · Q4</div></div>
+    <div class="ph-actions">
+      <button class="btn" onclick="exportIVA()">↓ Exportar para gestor</button>
+    </div>
+  </div>
+
+  <div class="month-tabs">
+    <div class="month-tab active" onclick="showIVAQuarter('q2',this)">Q2 · Abr–Jun 2026</div>
+    <div class="month-tab" onclick="showIVAQuarter('q1',this)">Q1 · Ene–Mar 2026</div>
+    <div class="month-tab" onclick="showIVAQuarter('q3',this)">Q3 · Jul–Sep 2026</div>
+    <div class="month-tab" onclick="showIVAQuarter('q4',this)">Q4 · Oct–Dic 2026</div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric warn"><div class="ml">IVA venta Q2</div><div class="mv" id="iva-venta">€2.860</div><div class="md">Datos reales SumUp</div></div>
+    <div class="metric"><div class="ml">IVA compra Q2</div><div class="mv" id="iva-compra">€399</div><div class="md">Facturas cargadas</div></div>
+    <div class="metric bad"><div class="ml">A pagar julio 2026</div><div class="mv" id="iva-pagar">~€2.461</div><div class="md dn">IVA venta − IVA compra</div></div>
+    <div class="metric info"><div class="ml">Reservar en cuenta</div><div class="mv" id="iva-reservar">~€2.461</div><div class="md">No tocar este importe</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">📅 Calendario vencimientos 2026</div>
+      <div class="tw"><table>
+        <thead><tr><th>Trimestre</th><th>Período</th><th>Vencimiento</th><th>IVA venta</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr><td>Q1 2026</td><td>Ene – Mar</td><td>20 abr 2026</td><td>€0 (pre-apertura)</td><td><span class="b bwn">Verificar con gestor</span></td></tr>
+          <tr><td><strong>Q2 2026</strong></td><td>Abr – Jun</td><td><strong>20 jul 2026</strong></td><td><strong>€2.860+ (parcial)</strong></td><td><span class="b bbd">Pendiente · reservar</span></td></tr>
+          <tr><td>Q3 2026</td><td>Jul – Sep</td><td>20 oct 2026</td><td>—</td><td><span class="b bbl">Futuro</span></td></tr>
+          <tr><td>Q4 2026</td><td>Oct – Dic</td><td>20 ene 2027</td><td>—</td><td><span class="b bbl">Futuro</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 IVA venta por mes (Q2)</div>
+      <div class="tw"><table>
+        <thead><tr><th>Mes</th><th>Ventas brutas</th><th>IVA 10%</th><th>IVA 21%</th><th>Total</th></tr></thead>
+        <tbody>
+          <tr><td>Abril (23–30)</td><td>€8.346</td><td>~€611</td><td>~€148</td><td>~€759</td></tr>
+          <tr><td>Mayo (2–21)</td><td>€20.144</td><td>~€1.769</td><td>~€332</td><td>~€2.101</td></tr>
+          <tr><td>Junio</td><td><span class="b bbl">Por cerrar</span></td><td>—</td><td>—</td><td>—</td></tr>
+          <tr class="tr-total"><td>Total Q2 parcial</td><td>€28.490</td><td>~€2.380</td><td>~€480</td><td>€2.860</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 IVA soportado (facturas de compra) <span class="ct-badge">Cargar semanalmente</span></div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <input type="text" class="form-input" id="iva-prov" placeholder="Proveedor" style="width:150px">
+      <input type="date" class="form-input" id="iva-fecha" style="width:140px">
+      <input type="number" class="form-input" id="iva-base-in" placeholder="Base €" style="width:100px" step="0.01">
+      <select class="form-input" id="iva-tipo-in" style="width:90px">
+        <option value="0.10">10%</option><option value="0.21">21%</option><option value="0.04">4%</option>
+      </select>
+      <button class="btn btn-primary" onclick="addIVACompra()">+ Agregar</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Proveedor</th><th>Fecha</th><th>Base</th><th>Tipo</th><th>Cuota IVA</th><th></th></tr></thead>
+      <tbody id="iva-compras-table"></tbody>
+    </table></div>
+    <div style="text-align:right;margin-top:8px;font-size:12px;color:var(--text3)">
+      Total IVA soportado: <strong id="iva-sop-total" style="color:var(--amber);font-family:var(--fm)">—</strong>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STOCK ══ -->
+<section class="page" id="page-stock">
+  <div class="ph">
+    <div class="ph-left"><div class="pt">Control de Stock</div><div class="ps">Items críticos · Actualizar después de cada pedido</div></div>
+    <div class="ph-actions">
+      <button class="btn btn-primary" onclick="addStockItem()">+ Agregar item</button>
+    </div>
+  </div>
+
+  <div class="alert aw" style="margin-bottom:16px"><span class="alert-icon">📋</span><div><strong>Para activar el stock:</strong> hacé un inventario físico hoy y cargá las cantidades actuales en cada item. A partir de ahí, actualizá después de cada pedido de proveedor.</div></div>
+
+  <div class="metrics">
+    <div class="metric bad"><div class="ml">Items sin stock</div><div class="mv" id="stock-cero">0</div><div class="md dn">Pedir urgente</div></div>
+    <div class="metric warn"><div class="ml">Items stock bajo</div><div class="mv" id="stock-bajo">0</div><div class="md warn">Pedido próximo</div></div>
+    <div class="metric"><div class="ml">Valor en stock (costo)</div><div class="mv" id="stock-valor">€0</div><div class="md">A precio de compra</div></div>
+    <div class="metric good"><div class="ml">Burgers vendidas (mes 1)</div><div class="mv">1.684</div><div class="md">Promedio 70/día</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📦 Items críticos</div>
+    <div class="stock-item stock-header-row">
+      <span>Producto</span><span>Stock actual</span><span>Mínimo</span><span>Días restantes</span><span>Estado</span>
+    </div>
+    <div id="stock-items"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 Consumo estimado mes 1 (basado en SumUp)</div>
+    <div class="tw"><table>
+      <thead><tr><th>Ingrediente</th><th>Unidades vendidas</th><th>Consumo estimado</th><th>Costo estimado</th><th>Proveedor</th></tr></thead>
+      <tbody>
+        <tr><td>Carne (Carnival)</td><td>1.684 burgers</td><td>~252 kg (150g/ud)</td><td>~€3.415</td><td>Carnival BCN</td></tr>
+        <tr><td>Pan (Migaja)</td><td>1.684 panes</td><td>1.684 uds</td><td>~€1.010</td><td>Palaoa &amp; Wai</td></tr>
+        <tr><td>Queso cheddar</td><td>~1.600 lonchas</td><td>~13,5 kg</td><td>~€111</td><td>Vicente TGT</td></tr>
+        <tr><td>Patatas McCain</td><td>1.022 porciones</td><td>~150 kg</td><td>~€360</td><td>Makro</td></tr>
+        <tr><td>Cerveza Estrella</td><td>715 copas</td><td>~120 litros</td><td>~€150</td><td>Grupo Galicia</td></tr>
+        <tr><td>Bacon</td><td>473 porciones</td><td>~24 kg</td><td>~€192</td><td>Vicente TGT / Makro</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ══ ESCANDALLOS ══ -->
+<section class="page" id="page-escandallos">
+  <div class="ph">
+    <div><div class="pt">Escandallos</div><div class="ps">COSTOS DINÁMICOS · ACTUALIZACIÓN AUTOMÁTICA CON PRECIOS REALES</div></div>
+  </div>
+  <div class="stabs">
+    <div class="stab active" onclick="showST('escandallos','platos',0,this)">🍔 Platos</div>
+    <div class="stab" onclick="showST('escandallos','precios',1,this)">⚙️ Precios ingredientes</div>
+    <div class="stab" onclick="showST('escandallos','alertas',2,this)">🔔 Alertas de precio</div>
+  </div>
+  <div class="stpane active" id="stp-escandallos-platos">
+    <div class="alert ab" style="margin-bottom:12px"><span class="ai">💡</span><div><strong>Escandallos dinámicos:</strong> actualizá el precio de un ingrediente en "Precios ingredientes" y el food cost de todos los platos se recalcula automáticamente.</div></div>
+    <div id="escandallos-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px"></div>
+  </div>
+  <div class="stpane" id="stp-escandallos-precios">
+    <div class="card">
+      <div class="ct">⚙️ PRECIOS DE INGREDIENTES <span style="font-size:10px;color:var(--t2);font-weight:400;text-transform:none">Actualizá cuando cambia el proveedor</span></div>
+      <div class="tw"><table>
+        <thead><tr><th>Ingrediente</th><th>Precio pactado</th><th>Precio actual</th><th>Variación</th><th>Historial</th></tr></thead>
+        <tbody id="ing-precios-table"></tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="stpane" id="stp-escandallos-alertas">
+    <div id="precio-alertas"></div>
+  </div></section>
+
+<!-- ══ PROVEEDORES ══ -->
+<section class="page" id="page-proveedores">
+  <div class="ph"><div class="ph-left"><div class="pt">Proveedores</div><div class="ps">Contactos, condiciones y estado</div></div></div>
+  <div class="card">
+    <div class="tw"><table>
+      <thead><tr><th>Producto</th><th>Proveedor</th><th>Contacto</th><th>Precio ref.</th><th>Entrega</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>🥩 Carne</td><td><strong>Carnival BCN</strong></td><td>658 790 888</td><td>€13,55/kg</td><td>2–3x semana</td><td><span class="b bbd">Sin factura mayo</span></td></tr>
+        <tr><td>🍞 Pan</td><td><strong>Palaoa &amp; Wai (Migaja)</strong></td><td>—</td><td>€0,60/ud + €8 envío</td><td>3x semana</td><td><span class="b bok">✓ OK</span></td></tr>
+        <tr><td>🧀 Queso / Bacon</td><td><strong>Vicente TGT</strong></td><td>—</td><td>€8,22/kg queso · €7,91/kg bacon</td><td>Mié–Jue</td><td><span class="b bok">✓ OK</span></td></tr>
+        <tr><td>🍺 Cerveza / Vermut</td><td><strong>Grupo Galicia</strong></td><td>—</td><td>Barril por consumo</td><td>Bajo pedido</td><td><span class="b bok">✓ OK</span></td></tr>
+        <tr><td>🥤 Refrescos Agua</td><td><strong>Vinos Isabel Ma (Gavà)</strong></td><td>—</td><td>Según pedido</td><td>Por pedido</td><td><span class="b bok">✓ OK</span></td></tr>
+        <tr><td>🥤 Coca-Cola</td><td><strong>Coca-Cola Europacific</strong></td><td>Portal 872904</td><td>Domiciliación</td><td>Bajo pedido</td><td><span class="b bbd">€686 sin factura</span></td></tr>
+        <tr><td>🛒 Varios</td><td><strong>Makro Badalona</strong></td><td>—</td><td>Tarjeta empresa</td><td>Inmediato</td><td><span class="b bok">✓ OK</span></td></tr>
+        <tr><td>🧊 Hielo</td><td><strong>OhHielo</strong></td><td>934 522 232</td><td>Por pedido</td><td>Bajo pedido</td><td><span class="b bok">✓ OK</span></td></tr>
+        <tr><td>📦 Packaging</td><td><strong>Muñoz Bosch</strong></td><td>—</td><td>Según pedido</td><td>Bajo pedido</td><td><span class="b bok">✓ OK</span></td></tr>
+        <tr><td>📊 Gestoría</td><td><strong>Gastón Sosa</strong></td><td>—</td><td>€160/mes + IVA</td><td>Mensual</td><td><span class="b bok">✓ Con factura</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ══ INVERSORES ══ -->
+<section class="page" id="page-inversores">
+  <div class="ph"><div class="ph-left"><div class="pt">Inversores y recupero</div><div class="ps">Estado real · inversión completamente ejecutada</div></div></div>
+  <div class="metrics">
+    <div class="metric"><div class="ml">Inversión total ejecutada</div><div class="mv">€149.500</div><div class="md">100% de la inversión</div></div>
+    <div class="metric bad"><div class="ml">Cash disponible (caja inv.)</div><div class="mv">€0</div><div class="md dn">Inversión completamente desplegada</div></div>
+    <div class="metric good"><div class="ml">EBITDA mes 1 (estimado)</div><div class="mv">~€2.500</div><div class="md up">Primera evaluación real</div></div>
+    <div class="metric"><div class="ml">Break-even inversión</div><div class="mv">~28 meses</div><div class="md">Escenario base €28K/mes</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+    <div class="inv-card">
+      <div class="inv-name">Santi</div>
+      <div class="inv-role">Encargado · socio fundador</div>
+      <div class="inv-row"><span>Comprometido</span><strong>€59.800</strong></div>
+      <div class="inv-row"><span>Aportado</span><strong style="color:var(--green)">€59.846</strong></div>
+      <div class="inv-row"><span>Diferencia</span><strong style="color:var(--green)">+€46</strong></div>
+      <div class="inv-row"><span>Sueldo mensual</span><strong style="color:var(--text3)">€0 (por definir)</strong></div>
+      <div class="inv-progress"><div class="inv-progress-fill" style="width:100%;background:var(--green)"></div></div>
+      <div class="inv-row"><span>Recuperado</span><strong id="ret-santi-total" style="color:var(--text3)">€0</strong></div>
+      <div style="margin-top:8px"><span class="b bok">✓ Inversión completa</span></div>
+    </div>
+    <div class="inv-card">
+      <div class="inv-name">Tomi</div>
+      <div class="inv-role">Encargado · socio fundador</div>
+      <div class="inv-row"><span>Comprometido</span><strong>€59.800</strong></div>
+      <div class="inv-row"><span>Aportado</span><strong style="color:var(--amber)">€59.794</strong></div>
+      <div class="inv-row"><span>Diferencia</span><strong style="color:var(--amber)">−€6</strong></div>
+      <div class="inv-row"><span>Sueldo mensual</span><strong style="color:var(--text3)">€0 (por definir)</strong></div>
+      <div class="inv-progress"><div class="inv-progress-fill" style="width:99.9%;background:var(--amber)"></div></div>
+      <div class="inv-row"><span>Recuperado</span><strong id="ret-tomi-total" style="color:var(--text3)">€0</strong></div>
+      <div style="margin-top:8px"><span class="b bwn">−€6 pendiente</span></div>
+    </div>
+    <div class="inv-card">
+      <div class="inv-name">Felo / Andrés / Dudu</div>
+      <div class="inv-role">Socios inversores</div>
+      <div class="inv-row"><span>Comprometido</span><strong>€29.900</strong></div>
+      <div class="inv-row"><span>Aportado</span><strong style="color:var(--green)">€29.900</strong></div>
+      <div class="inv-row"><span>Diferencia</span><strong style="color:var(--green)">€0</strong></div>
+      <div class="inv-row"><span>Retorno esperado</span><strong>Capital + rentabilidad</strong></div>
+      <div class="inv-progress"><div class="inv-progress-fill" style="width:100%;background:var(--green)"></div></div>
+      <div class="inv-row"><span>Recuperado</span><strong id="ret-felo-total" style="color:var(--text3)">€0</strong></div>
+      <div style="margin-top:8px"><span class="b bok">✓ Inversión completa</span></div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">💸 Registrar retorno / distribución</div>
+      <div class="form-row form-row-2">
+        <div class="form-group"><label class="form-label">Socio</label>
+          <select class="form-input" id="ret-socio"><option>Santi</option><option>Tomi</option><option>Felo / Andrés / Dudu</option></select></div>
+        <div class="form-group"><label class="form-label">Fecha</label><input type="date" class="form-input" id="ret-fecha"></div>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group"><label class="form-label">Monto €</label><input type="number" class="form-input" id="ret-monto" placeholder="0.00" step="0.01"></div>
+        <div class="form-group"><label class="form-label">Concepto</label><input type="text" class="form-input" id="ret-concepto" placeholder="Ej: Distribución mayo 2026"></div>
+      </div>
+      <button class="btn btn-primary" onclick="addRetorno()" style="width:100%">+ Registrar</button>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 Escenarios de recupero</div>
+      <div class="tw"><table>
+        <thead><tr><th>Escenario</th><th>Ventas/mes</th><th>EBITDA/mes</th><th>Recupero total</th></tr></thead>
+        <tbody>
+          <tr><td><span class="b bbd">Break-even</span></td><td>€24.000</td><td>€0</td><td>—</td></tr>
+          <tr><td><span class="b bwn">Conservador</span></td><td>€28.000</td><td>~€2.000</td><td>~75 meses</td></tr>
+          <tr><td><span class="b bok">Base actual</span></td><td>€32.000</td><td>~€4.000</td><td>~37 meses</td></tr>
+          <tr><td><span class="b bbl">Optimista</span></td><td>€40.000</td><td>~€8.000</td><td>~19 meses</td></tr>
+        </tbody>
+      </table></div>
+      <div class="alert ab" style="margin-top:10px"><span class="alert-icon">ℹ️</span><div>EBITDA corregido a ~€2.000–4.000/mes incorporando nóminas Alan+Aldana (€3.960/mes) que no estaban en la v7.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Historial de retornos</div>
+    <div class="tw"><table>
+      <thead><tr><th>Socio</th><th>Fecha</th><th>Monto</th><th>Concepto</th></tr></thead>
+      <tbody id="retornos-table"><tr><td colspan="4" style="text-align:center;color:var(--text3);padding:20px">Sin retornos registrados</td></tr></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ══ RECOMENDACIONES ══ -->
+<section class="page" id="page-recomendaciones">
+  <div class="ph"><div class="ph-left"><div class="pt">Recomendaciones</div><div class="ps">Análisis del sistema · semana 5 · 22 mayo 2026</div></div></div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-title">🔴 Urgente esta semana</div>
+        <div class="rec rb"><div class="rec-title">Factura Carnival mayo</div><div class="rec-body">~€2.200 pagados en múltiples transferencias sin factura global. Sin factura: no deducís IVA soportado (~€220) y el gasto no es justificable. Llamar hoy: 658 790 888.</div></div>
+        <div class="rec rb"><div class="rec-title">Factura Coca-Cola €686,31</div><div class="rec-body">Descontado del banco el 07/05. Portal punto venta 872904. IVA recuperable: ~€144.</div></div>
+        <div class="rec rw"><div class="rec-title">IRPF alquiler ~€920 pendiente</div><div class="rec-body">Retención 19% × €1.302 = €247/mes × 4 meses. Hablar con Gastón para regularizar antes de que venzan las declaraciones.</div></div>
+        <div class="rec rw"><div class="rec-title">Reservar IVA Q2 (~€2.460)</div><div class="rec-body">Vence julio 2026. Apartar ahora en cuenta para no comprometer la liquidez operativa.</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">💡 Oportunidades de margen</div>
+        <div class="rec rg"><div class="rec-title">Alioli: margen casi puro</div><div class="rec-body">FC 5%. Ofrecer en cada comanda. Con 200 aliolis/semana = €190 netos extra sin cambiar nada más.</div></div>
+        <div class="rec rg"><div class="rec-title">Combo martes para mover el día flojo</div><div class="rec-body">Martes promedia €543. Un combo burger + bebida a precio especial solo los martes puede generar €200-300 extra sin canibalizar el resto.</div></div>
+        <div class="rec rg"><div class="rec-title">Royale: subexplotada vs su margen</div><div class="rec-body">FC 37%, €8,33 de margen. Solo 415 uds vs 473 de Bacon. Destacarla en carta o recomendación del equipo.</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">📊 Checklist semanal (cada lunes)</div>
+        <div class="chk" id="checklist">
+          <label><input type="checkbox"> Descargar XLSX de ventas de SumUp</label>
+          <label><input type="checkbox"> Subir extracto bancario actualizado</label>
+          <label><input type="checkbox"> Cargar facturas nuevas en módulo Gastos</label>
+          <label><input type="checkbox"> Fotos de tickets en efectivo (categorizar)</label>
+          <label><input type="checkbox"> Hacer cierre de caja de la semana</label>
+          <label><input type="checkbox"> Actualizar stock crítico (carne, pan, cerveza)</label>
+          <label><input type="checkbox"> Pedir factura Carnival (fin de cada mes)</label>
+          <label><input type="checkbox"> Revisar alertas activas</label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🎯 Objetivos mes 2 (mayo completo)</div>
+        <div class="rec rb_"><div class="rec-title">Facturación objetivo: €30.000+</div><div class="rec-body">Mayo proyecta bien. Los fines de semana de mayo son fuertes. Con junio (verano) debería acelerar.</div></div>
+        <div class="rec rb_"><div class="rec-title">EERR real con todos los costos</div><div class="rec-body">Cargar todas las facturas de mayo en el módulo Gastos para tener el EERR real, no estimado.</div></div>
+        <div class="rec rb_"><div class="rec-title">Inventario inicial de stock</div><div class="rec-body">Hacer el primer inventario físico esta semana para activar el control de stock automático.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- OCR PAGE -->
+<section class="page" id="page-ocr">
+  <div class="ph">
+    <div><div class="pt">OCR con IA</div><div class="ps">LECTURA AUTOMÁTICA DE FACTURAS Y TICKETS</div></div>
+  </div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="ct">📸 SUBIR FACTURA O TICKET</div>
+        <div class="ocr-drop" id="ocr-drop" onclick="document.getElementById('ocr-file').click()"
+          ondragover="event.preventDefault();this.classList.add('dragging')"
+          ondragleave="this.classList.remove('dragging')"
+          ondrop="handleOCRDrop(event)">
+          <div class="ocr-icon">📄</div>
+          <div class="ocr-title">Subí una foto o PDF de la factura</div>
+          <div class="ocr-sub">La IA extrae proveedor, base imponible e IVA automáticamente<br>JPG · PNG · PDF · Desde cámara del móvil</div>
+        </div>
+        <input type="file" id="ocr-file" accept="image/*,application/pdf" style="display:none" onchange="handleOCRFile(this)">
+        <div id="ocr-preview" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <div class="ct">ℹ️ CÓMO FUNCIONA</div>
+        <div class="alert ab"><span class="ai">①</span><div>Subís la foto de la factura o ticket.</div></div>
+        <div class="alert ab"><span class="ai">②</span><div>La IA lee y extrae proveedor, fecha, base e IVA automáticamente.</div></div>
+        <div class="alert ab"><span class="ai">③</span><div>Confirmás los datos y se carga directamente al módulo Gastos.</div></div>
+        <div class="alert aw"><span class="ai">⚠️</span><div>Revisá siempre los datos antes de confirmar. La IA puede errar en documentos de baja calidad.</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="ocr-result-card" style="display:none">
+        <div class="ct">✅ DATOS EXTRAÍDOS <span style="font-size:10px;color:var(--t2);font-weight:400;text-transform:none">Revisá antes de confirmar</span></div>
+        <div class="form-group"><label class="form-label">Proveedor</label><input type="text" class="form-input" id="ocr-prov"></div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label class="form-label">Fecha</label><input type="date" class="form-input" id="ocr-fecha"></div>
+          <div class="form-group"><label class="form-label">Categoría</label>
+            <select class="form-input" id="ocr-cat">
+              <option value="carne">🥩 Carne</option><option value="pan">🍞 Pan</option>
+              <option value="bebidas">🍺 Bebidas</option><option value="lacteos">🧀 Lácteos</option>
+              <option value="makro">🛒 Makro</option><option value="packaging">📦 Packaging</option>
+              <option value="limpieza">🧹 Limpieza</option><option value="personal">👥 Personal</option>
+              <option value="alquiler">🏠 Alquiler</option><option value="seguro">🛡️ Seguros</option>
+              <option value="gestoria">📊 Gestoría</option><option value="luz">💡 Luz/Gas</option>
+              <option value="otro">📌 Otro</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row form-row-3">
+          <div class="form-group"><label class="form-label">Base €</label><input type="number" class="form-input" id="ocr-base" step="0.01" oninput="calcOCRTotal()"></div>
+          <div class="form-group"><label class="form-label">IVA</label>
+            <select class="form-input" id="ocr-iva" onchange="calcOCRTotal()">
+              <option value="0">Sin IVA</option><option value="0.04">4%</option><option value="0.10">10%</option><option value="0.21">21%</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Total €</label><input type="number" class="form-input" id="ocr-total" readonly style="color:var(--amber)"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Concepto</label><input type="text" class="form-input" id="ocr-concepto"></div>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <button class="btn btn-p" onclick="confirmOCR()" style="flex:1">✓ Cargar a Gastos</button>
+          <button class="btn btn-red" onclick="resetOCR()">✕ Descartar</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">📋 ÚLTIMAS PROCESADAS CON IA</div>
+        <div class="tw"><table>
+          <thead><tr><th>Fecha</th><th>Proveedor</th><th>Base</th><th>IVA</th><th>Método</th></tr></thead>
+          <tbody id="ocr-history"><tr><td colspan="5" style="text-align:center;color:var(--t2);padding:16px">Sin facturas procesadas aún</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BI PAGE -->
+<section class="page" id="page-bi">
+  <div class="ph"><div><div class="pt">Business Intelligence</div><div class="ps">ANÁLISIS FINANCIERO · MES 1 · ABR–MAY 2026</div></div></div>
+  <div class="metrics">
+    <div class="metric good"><div class="ml">Ingreso neto mes 1</div><div class="mv">€25.630</div><div class="md up">+19% vs objetivo</div></div>
+    <div class="metric warn"><div class="ml">Costos totales est.</div><div class="mv">~€22.800</div><div class="md warn">Variables + fijos prop.</div></div>
+    <div class="metric good"><div class="ml">EBITDA est. mes 1</div><div class="mv">~€2.830</div><div class="md up">Margen ~11%</div></div>
+    <div class="metric"><div class="ml">Food cost global</div><div class="mv">~29%</div><div class="md">Estimado (sin facturas Carnival)</div></div>
+    <div class="metric info"><div class="ml">Ticket medio est.</div><div class="mv">~€16,9</div><div class="md">€28.490 / 1.684 burgers</div></div>
+    <div class="metric"><div class="ml">Burgers/día avg</div><div class="mv">~70</div><div class="md">24 días operativos</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">📊 INGRESOS VS COSTOS VS EBITDA (por semana)</div>
+      <div id="bi-main-chart"></div>
+      <div style="display:flex;gap:14px;margin-top:10px;font-size:10px;font-family:var(--fm)">
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--green);border-radius:2px;margin-right:4px"></span>Ingresos netos</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--red);border-radius:2px;margin-right:4px"></span>Costos est.</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--amber);border-radius:2px;margin-right:4px"></span>EBITDA</span>
+      </div>
+    </div>
+    <div class="card"><div class="ct">🍕 MIX DE VENTAS POR CATEGORÍA</div><div id="bi-mix-chart"></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ct">📅 RENDIMIENTO POR DÍA DE SEMANA</div>
+      <div class="tw"><table><thead><tr><th>Día</th><th>N días</th><th>Avg</th><th>Mín</th><th>Máx</th><th>Total</th></tr></thead><tbody id="bi-dow-table"></tbody></table></div>
+    </div>
+    <div class="card"><div class="ct">💡 INSIGHTS AUTOMÁTICOS</div>
+      <div class="alert ag"><span class="ai">🎯</span><div><strong>Jueves es el día golden</strong>Avg €1.620 — 62% sobre el objetivo diario. Evento semanal para amplificarlo.</div></div>
+      <div class="alert ag"><span class="ai">💰</span><div><strong>Copa Estrella FC 18%</strong>715 copas/mes · €2.125 de venta con margen excelente.</div></div>
+      <div class="alert aw"><span class="ai">📉</span><div><strong>Martes sigue siendo el dolor</strong>€543 avg. Subir a €800 avg = +€1.000 al mes sin cambiar nada más.</div></div>
+      <div class="alert ab"><span class="ai">📊</span><div><strong>58% ingresos son burgers</strong>€20.569 de €28.490. Base sólida y predecible para proyecciones.</div></div>
+      <div class="alert ag"><span class="ai">🚀</span><div><strong>Proyección junio (25 días)</strong>A mismo ritmo: €29.500–€32.000. Con verano puede acelerar.</div></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// ══════════════════════════════════════════════════
+// DATOS
+// ══════════════════════════════════════════════════
+const DAILY = [
+  {"d":"2026-04-23","dow":3,"b":2551.3,"n":2281.06,"iva":270.24},
+  {"d":"2026-04-24","dow":4,"b":1663.85,"n":1499.66,"iva":164.19},
+  {"d":"2026-04-25","dow":5,"b":1431.4,"n":1288.22,"iva":143.18},
+  {"d":"2026-04-26","dow":6,"b":1631.3,"n":1472.96,"iva":158.34},
+  {"d":"2026-04-28","dow":1,"b":737.45,"n":660.99,"iva":76.46},
+  {"d":"2026-04-29","dow":2,"b":764.4,"n":688.99,"iva":75.41},
+  {"d":"2026-04-30","dow":3,"b":2000.1,"n":1792.74,"iva":207.36},
+  {"d":"2026-05-02","dow":5,"b":1200.3,"n":1081.95,"iva":118.35},
+  {"d":"2026-05-03","dow":6,"b":851.35,"n":770.64,"iva":80.71},
+  {"d":"2026-05-05","dow":1,"b":471.32,"n":425.51,"iva":45.81},
+  {"d":"2026-05-06","dow":2,"b":1191.2,"n":1062.41,"iva":128.79},
+  {"d":"2026-05-07","dow":3,"b":1230.6,"n":1106.9,"iva":123.7},
+  {"d":"2026-05-08","dow":4,"b":1680.2,"n":1510.72,"iva":169.48},
+  {"d":"2026-05-09","dow":5,"b":1036.6,"n":937.12,"iva":99.48},
+  {"d":"2026-05-10","dow":6,"b":1218.91,"n":1101.31,"iva":117.6},
+  {"d":"2026-05-12","dow":1,"b":380.28,"n":344.27,"iva":36.01},
+  {"d":"2026-05-13","dow":2,"b":681.78,"n":612.97,"iva":68.81},
+  {"d":"2026-05-14","dow":3,"b":1316.14,"n":1176.11,"iva":140.03},
+  {"d":"2026-05-15","dow":4,"b":1344.02,"n":1214.76,"iva":129.26},
+  {"d":"2026-05-16","dow":5,"b":1637.13,"n":1477.29,"iva":159.84},
+  {"d":"2026-05-17","dow":6,"b":1467.11,"n":1321.8,"iva":145.31},
+  {"d":"2026-05-19","dow":1,"b":584.7,"n":526.6,"iva":58.1},
+  {"d":"2026-05-20","dow":2,"b":415.77,"n":373.93,"iva":41.84},
+  {"d":"2026-05-21","dow":3,"b":1002.7,"n":900.75,"iva":101.95}
+];
+
+const PRODS = [
+  {"p":"Bacon","cat":"Burgers","uds":473,"b":6234.64,"n":5667.09,"iva":567.55},
+  {"p":"Royale","cat":"Burgers","uds":415,"b":5459.17,"n":4962.25,"iva":496.92},
+  {"p":"Pepper","cat":"Burgers","uds":301,"b":4035.21,"n":3669.09,"iva":366.12},
+  {"p":"Cheese","cat":"Burgers","uds":246,"b":3020.04,"n":2744.83,"iva":275.21},
+  {"p":"Patatas fritas","cat":"Extras","uds":1022,"b":2803.13,"n":2549.31,"iva":253.82},
+  {"p":"Copa Estrella Galicia","cat":"Bebidas con alcohol","uds":715,"b":2125.69,"n":1757.22,"iva":368.47},
+  {"p":"Baby","cat":"Burgers","uds":201,"b":1820.32,"n":1655.27,"iva":165.05},
+  {"p":"Coca-Cola Zero","cat":"Refrescos","uds":188,"b":532.35,"n":484.27,"iva":48.08},
+  {"p":"Agua","cat":"Refrescos","uds":178,"b":434.27,"n":394.53,"iva":39.74},
+  {"p":"Vermut con soda","cat":"Bebidas con alcohol","uds":78,"b":302.0,"n":249.8,"iva":52.2},
+  {"p":"Coca-Cola Regular","cat":"Refrescos","uds":93,"b":268.17,"n":244.11,"iva":24.06},
+  {"p":"Kesito","cat":"Burgers","uds":48,"b":259.18,"n":235.45,"iva":23.73},
+  {"p":"Agua con gas","cat":"Refrescos","uds":58,"b":143.17,"n":130.06,"iva":13.11},
+  {"p":"Remera","cat":"Merch","uds":7,"b":136.0,"n":112.4,"iva":23.6},
+  {"p":"Botella 00%","cat":"Bebidas con alcohol","uds":74,"b":220.2,"n":182.02,"iva":38.18},
+  {"p":"PIN METALICO","cat":"Merch","uds":22,"b":108.0,"n":89.23,"iva":18.77},
+  {"p":"Clara","cat":"Bebidas con alcohol","uds":19,"b":57.0,"n":47.12,"iva":9.88},
+  {"p":"Aquarius","cat":"Refrescos","uds":19,"b":54.0,"n":49.11,"iva":4.89},
+  {"p":"Sprite","cat":"Refrescos","uds":16,"b":47.65,"n":43.36,"iva":4.29},
+  {"p":"Alioli","cat":"Extras","uds":21,"b":19.0,"n":17.29,"iva":1.71}
+];
+
+// Costos fijos mensuales
+const FIJOS = {
+  alquiler: 1302,
+  irpf_alquiler: 230,
+  seguro: 51,        // 303/6 meses
+  gestoria: 160,
+  luz_gas: 350,
+  // Santi + Tomi: €1.800 neto c/u desde mayo completo, mayo fue €900 c/u (proporcional)
+  // Autónomos societarios: cuota €110/mes c/u
+  santi_nomina: 1800,
+  santi_autonomo: 110,
+  tomi_nomina: 1800,
+  tomi_autonomo: 110,
+  // Alan: €1.400 bruto + SS empresa ~20% + €400 cash (no declarado)
+  alan_nomina: 1400,
+  alan_ss_empresa: 280,  // ~20% SS empleador
+  alan_cash: 400,        // no declarado
+  // Aldana: igual que Alan (desde junio estimado)
+  aldana_nomina: 1400,
+  aldana_ss_empresa: 280,
+  aldana_cash: 400,      // no declarado
+  sumup: 350,            // ~1.69% comisión estimada
+};
+
+// Coste mensual normalizado (mes completo con todos activos)
+const FIJOS_TOTAL = FIJOS.alquiler + FIJOS.irpf_alquiler + FIJOS.seguro + FIJOS.gestoria + 
+
+const PERSONAL = {
+  mayo_real: {
+    alan: 444.45, alan_cash: 200,
+    santi: 900, tomi: 900,
+    santi_aut: 110, tomi_aut: 110,
+    aldana: 0,
+  },
+  mes_completo: {
+    santi: 1800, santi_aut: 110,
+    tomi: 1800, tomi_aut: 110,
+    alan: 1400, alan_ss: 280, alan_cash: 400,
+    aldana: 1400, aldana_ss: 280, aldana_cash: 400,
+  }
+};
+  FIJOS.luz_gas + FIJOS.santi_nomina + FIJOS.santi_autonomo + FIJOS.tomi_nomina + FIJOS.tomi_autonomo +
+  FIJOS.alan_nomina + FIJOS.alan_ss_empresa + FIJOS.alan_cash + FIJOS.aldana_nomina + 
+  FIJOS.aldana_ss_empresa + FIJOS.aldana_cash + FIJOS.sumup;
+// = 1302+230+51+160+350+1800+110+1800+110+1400+280+400+1400+280+400+350 = ~10.423
+
+// Estado local
+let gastos = [
+  {id:1,fecha:'2026-04-30',prov:'Carnival BCN',concepto:'Carne semana apertura',cat:'carne',base:2020,iva_pct:0.10,pago:'banco',estado:'pendiente',notas:''},
+  {id:2,fecha:'2026-05-05',prov:'Finques Perramon',concepto:'Alquiler mayo 2026',cat:'alquiler',base:1302,iva_pct:0,pago:'domiciliacion',estado:'ok',notas:''},
+  {id:3,fecha:'2026-05-05',prov:'Palaoa & Wai',concepto:'Pan semana 1',cat:'pan',base:229,iva_pct:0.10,pago:'banco',estado:'ok',notas:''},
+  {id:4,fecha:'2026-05-07',prov:'Coca-Cola Europacific',concepto:'Refrescos mayo',cat:'bebidas',base:567,iva_pct:0.21,pago:'domiciliacion',estado:'pendiente',notas:'Portal 872904'},
+  {id:5,fecha:'2026-05-08',prov:'Makro Badalona',concepto:'Patatas, salsas, utensilios',cat:'makro',base:380,iva_pct:0.10,pago:'tarjeta',estado:'ok',notas:''},
+  {id:6,fecha:'2026-05-11',prov:'Carnival BCN',concepto:'Carne semana 2',cat:'carne',base:545,iva_pct:0.10,pago:'banco',estado:'pendiente',notas:'Sin factura'},
+  {id:7,fecha:'2026-05-11',prov:'Vicente TGT',concepto:'Queso cheddar + bacon',cat:'lacteos',base:46.8,iva_pct:0.10,pago:'domiciliacion',estado:'ok',notas:''},
+  {id:8,fecha:'2026-05-13',prov:'Assolim Alimentaria',concepto:'Varios alimentación',cat:'makro',base:132,iva_pct:0.10,pago:'domiciliacion',estado:'ok',notas:''},
+  {id:9,fecha:'2026-05-15',prov:'Carnival BCN',concepto:'Carne semana 3',cat:'carne',base:453,iva_pct:0.10,pago:'banco',estado:'pendiente',notas:'Sin factura'},
+  {id:10,fecha:'2026-05-04',prov:'Alan Morsellino',concepto:'Nómina proporcional mayo (entrada mitad mes)',cat:'personal',base:444.45,iva_pct:0,pago:'banco',estado:'ok',notas:'Proporcional según fecha entrada · banco 04/05'},
+  {id:11,fecha:'2026-05-07',prov:'Santiago Salis',concepto:'Nómina socios mayo (proporcional)',cat:'personal',base:900,iva_pct:0,pago:'banco',estado:'ok',notas:'€900 neto · banco 07/05'},
+  {id:16,fecha:'2026-05-07',prov:'Tomás Sarni',concepto:'Nómina socios mayo (proporcional)',cat:'personal',base:900,iva_pct:0,pago:'banco',estado:'ok',notas:'€900 neto · banco 07/05'},
+  {id:17,fecha:'2026-05-07',prov:'Cuota autónomo Santi',concepto:'Cuota autónomo societario mayo',cat:'personal',base:110,iva_pct:0,pago:'domiciliacion',estado:'ok',notas:'Autónomo societario €110/mes'},
+  {id:18,fecha:'2026-05-07',prov:'Cuota autónomo Tomi',concepto:'Cuota autónomo societario mayo',cat:'personal',base:110,iva_pct:0,pago:'domiciliacion',estado:'ok',notas:'Autónomo societario €110/mes'},
+  {id:19,fecha:'2026-05-04',prov:'Alan Morsellino (cash)',concepto:'Cash empleado mayo (proporcional)',cat:'personal',base:200,iva_pct:0,pago:'efectivo',estado:'ok',notas:'€400/mes proporcional · no declarado'},
+  {id:12,fecha:'2026-05-15',prov:'Gastón Sosa',concepto:'Gestoría mayo',cat:'gestoria',base:132,iva_pct:0.21,pago:'banco',estado:'ok',notas:'€160 con IVA incluido'},
+  {id:13,fecha:'2026-04-23',prov:'Santander Mapfre',concepto:'Seguro multirriesgo 6 meses',cat:'seguro',base:250,iva_pct:0.21,pago:'domiciliacion',estado:'ok',notas:'€303,99 total'},
+  {id:14,fecha:'2026-05-07',prov:'Eni Plenitude',concepto:'Luz y gas abril',cat:'luz',base:165,iva_pct:0.21,pago:'domiciliacion',estado:'ok',notas:''},
+  {id:15,fecha:'2026-04-29',prov:'Muñoz Bosch',concepto:'Packaging bolsas y papel',cat:'packaging',base:268,iva_pct:0.21,pago:'banco',estado:'ok',notas:''},
+];
+let gastoId = 20;
+
+let cierres = [];
+let retornos = [];
+
+let ivaCompras = [
+  {prov:'Carnival (carne abr)',fecha:'2026-04-30',base:2020,tipo:0.10},
+  {prov:'Palaoa & Wai (pan)',fecha:'2026-05-05',base:229,tipo:0.10},
+  {prov:'Vicente TGT (queso)',fecha:'2026-05-11',base:46.8,tipo:0.10},
+  {prov:'Makro (varios)',fecha:'2026-05-08',base:380,tipo:0.10},
+  {prov:'Mapfre (seguro)',fecha:'2026-04-23',base:250,tipo:0.21},
+];
+
+let stockItems = [
+  {nombre:'Carne (Carnival)',unidad:'kg',actual:0,minimo:15,costo:13.55,consumo:10},
+  {nombre:'Pan (Migaja)',unidad:'uds',actual:0,minimo:60,costo:0.60,consumo:70},
+  {nombre:'Queso cheddar',unidad:'kg',actual:0,minimo:2,costo:8.22,consumo:0.55},
+  {nombre:'Patatas McCain',unidad:'kg',actual:0,minimo:25,costo:2.40,consumo:6.3},
+  {nombre:'Cerveza Estrella (barril)',unidad:'L',actual:0,minimo:30,costo:2.50,consumo:5},
+  {nombre:'Bacon',unidad:'kg',actual:0,minimo:4,costo:7.91,consumo:1.6},
+  {nombre:'Coca-Cola (cajas)',unidad:'cajas',actual:0,minimo:3,costo:12,consumo:0.3},
+  {nombre:'Aceite (limpieza plancha)',unidad:'L',actual:0,minimo:2,costo:4,consumo:0.1},
+];
+
+// ══════════════════════════════════════════════════
+// NAVEGACIÓN
+// ══════════════════════════════════════════════════
+function goTo(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  // Render on navigate
+  const renders = {dashboard:dashUpdate,ventas:ventasUpdate,eerr:()=>renderEERR('abr'),gastos:renderGastos,stock:renderStock};
+  if(renders[id]) renders[id]();
+}
+
+function showTab(page, tab, el) {
+  const pg = document.getElementById('page-'+page);
+  pg.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  pg.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const pane = document.getElementById(`tp-${page}-${tab}`);
+  if(pane) pane.classList.add('active');
+}
+
+function showGastoForm() {
+  showST('gastos','cargar',2);
+}
+
+// ══════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════
+const DOW_NAMES = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const DOW_FULL  = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const CAT_LABELS = {carne:'🥩 Carne',pan:'🍞 Pan',bebidas:'🍺 Bebidas',lacteos:'🧀 Lácteos',makro:'🛒 Makro/Varios',packaging:'📦 Packaging',limpieza:'🧹 Limpieza',personal:'👥 Personal',alquiler:'🏠 Alquiler',seguro:'🛡️ Seguros',gestoria:'📊 Gestoría',luz:'💡 Luz y gas',marketing:'📣 Marketing',otro:'📌 Otro'};
+
+function fmt(n, dec=0) {
+  if(n===null||n===undefined) return '—';
+  return '€'+Number(n).toLocaleString('es-ES',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+}
+function fmtPct(n) { return (n>=0?'+':'')+n.toFixed(1)+'%'; }
+function dow(d) { return new Date(d+'T12:00:00').getDay(); }
+function mesOf(d) { return d.slice(0,7); }
+
+// ══════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════
+function setPeriod(p) {
+  document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  if(p==='abr'){document.getElementById('f-desde').value='2026-04-23';document.getElementById('f-hasta').value='2026-04-30';}
+  else if(p==='may'){document.getElementById('f-desde').value='2026-05-02';document.getElementById('f-hasta').value='2026-05-21';}
+  else{document.getElementById('f-desde').value='2026-04-23';document.getElementById('f-hasta').value='2026-05-21';}
+  dashUpdate();
+}
+
+function dashUpdate() {
+  const desde=document.getElementById('f-desde').value;
+  const hasta=document.getElementById('f-hasta').value;
+  const data=DAILY.filter(d=>d.d>=desde&&d.d<=hasta);
+  if(!data.length)return;
+  const totB=data.reduce((s,d)=>s+d.b,0);
+  const totN=data.reduce((s,d)=>s+d.n,0);
+  const totIva=data.reduce((s,d)=>s+d.iva,0);
+  const dias=data.length;
+  const media=totB/dias;
+  const vsObj=(media-1000)/1000*100;
+
+  document.getElementById('dash-sub').textContent=`Datos reales SumUp · ${desde.slice(8,10)}/${desde.slice(5,7)} – ${hasta.slice(8,10)}/${hasta.slice(5,7)}`;
+  document.getElementById('chart-periodo').textContent=`${dias} días`;
+
+  // Metrics
+  setMetric('dm-bruto','d-bruto','d-bruto-s',fmt(totB),(vsObj>=0?'+':'')+vsObj.toFixed(1)+'% vs obj',vsObj>=0?'good':'warn');
+  setMetric('dm-neto','d-neto','d-neto-s',fmt(totN),(totN/totB*100).toFixed(1)+'% del bruto','');
+  setMetric('dm-media','d-media','d-media-s',fmt(media),(vsObj>=0?'+':'')+vsObj.toFixed(1)+'% vs €1.000',vsObj>=0?'good':'warn');
+  document.getElementById('d-dias').textContent=dias;
+  document.getElementById('d-dias-s').textContent=`${desde.slice(5,10).replace('-','/')} → ${hasta.slice(5,10).replace('-','/')}`;
+
+  // Daily chart
+  const maxB=Math.max(...data.map(d=>d.b),1200);
+  document.getElementById('dash-chart').innerHTML=data.map(d=>{
+    const pct=(d.b/maxB*100).toFixed(1);
+    const objPct=(1000/maxB*100).toFixed(1);
+    const col=d.b>=1500?'var(--green)':d.b>=1000?'var(--blue)':d.b>=600?'var(--amber)':'var(--red)';
+    const fd=d.d.slice(8,10)+'/'+d.d.slice(5,7);
+    const dw=DOW_NAMES[dow(d.d)];
+    return `<div class="bar-row">
+      <span class="bar-label" style="width:56px">${fd} ${dw}</span>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${pct}%;background:${col}"></div>
+        <div class="bar-obj-line" style="left:${objPct}%"></div>
+      </div>
+      <span class="bar-val" style="color:${col}">${fmt(d.b)}</span>
+    </div>`;
+  }).join('');
+
+  // DoW chart
+  const dowMap={};
+  data.forEach(d=>{
+    const dw=d.dow;
+    if(!dowMap[dw]){dowMap[dw]={sum:0,cnt:0};}
+    dowMap[dw].sum+=d.b;dowMap[dw].cnt++;
+  });
+  const dowOrder=[1,2,3,4,5,6];
+  const avgs=dowOrder.map(i=>dowMap[i]?dowMap[i].sum/dowMap[i].cnt:0);
+  const maxAvg=Math.max(...avgs,500);
+  document.getElementById('dow-chart').innerHTML=dowOrder.map((i,idx)=>{
+    const avg=avgs[idx];
+    const h=avg?(avg/maxAvg*80).toFixed(0):3;
+    const col=avg>=1500?'var(--green)':avg>=1000?'var(--blue)':avg>=600?'var(--amber)':avg>0?'var(--red)':'var(--border2)';
+    return `<div class="dow-col">
+      <div class="dow-bar-wrap"><div class="dow-bar" style="height:${h}px;background:${col}"></div></div>
+      <div class="dow-label">${DOW_NAMES[i]}</div>
+      <div class="dow-val">${avg?fmt(avg):'—'}</div>
+      <div class="dow-cnt">${dowMap[i]?'n='+dowMap[i].cnt:''}</div>
+    </div>`;
+  }).join('');
+
+  // Top burgers
+  const burgers=PRODS.filter(p=>p.cat==='Burgers').slice(0,5);
+  document.getElementById('top-burgers').innerHTML=burgers.map((p,i)=>`
+    <div class="prod-item">
+      <div class="prod-rank">${String(i+1).padStart(2,'0')}</div>
+      <div class="prod-info"><div class="prod-name">${p.p}</div><div class="prod-sub">${p.uds} uds · mes 1</div></div>
+      <div class="prod-vals"><div class="prod-bruto">${fmt(p.b)}</div></div>
+    </div>`).join('');
+
+  // Days table
+  document.getElementById('dias-table').innerHTML=data.map(d=>{
+    const vs=((d.b-1000)/1000*100).toFixed(0);
+    const col=d.b>=1000?'bok':d.b>=600?'bwn':'bbd';
+    const fd=`${d.d.slice(8,10)}/${d.d.slice(5,7)}`;
+    return `<tr>
+      <td>${fd}</td><td style="color:var(--text3)">${DOW_FULL[dow(d.d)]}</td>
+      <td style="font-family:var(--fm)">${fmt(d.b)}</td>
+      <td style="font-family:var(--fm);color:var(--text3)">${fmt(d.n)}</td>
+      <td><span class="b ${col}">${vs>=0?'+':''}${vs}%</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function setMetric(metricId,valId,subId,val,sub,type){
+  document.getElementById(valId).textContent=val;
+  if(subId&&document.getElementById(subId)){
+    const el=document.getElementById(subId);
+    el.textContent=sub;
+    el.className='md'+(type==='good'?' up':type==='warn'?' warn':type==='bad'?' dn':'');
+  }
+  if(metricId&&document.getElementById(metricId)){
+    document.getElementById(metricId).className='metric'+(type?' '+type:'');
+  }
+}
+
+// ══════════════════════════════════════════════════
+// EERR
+// ══════════════════════════════════════════════════
+function showMonth(mes, el) {
+  document.querySelectorAll('#page-eerr .month-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderEERR(mes);
+}
+
+function getEERRData(mes) {
+  let days, label, dias_mes;
+  if(mes==='abr') {
+    days=DAILY.filter(d=>d.d.startsWith('2026-04'));
+    label='Abril 2026'; dias_mes=8;
+  } else if(mes==='may') {
+    days=DAILY.filter(d=>d.d.startsWith('2026-05'));
+    label='Mayo 2026 (parcial al 21)'; dias_mes=20;
+  } else {
+    days=[...DAILY];
+    label='Acumulado (abr–may parcial)'; dias_mes=28;
+  }
+
+  const ventas_bruto=days.reduce((s,d)=>s+d.b,0);
+  const ventas_neto=days.reduce((s,d)=>s+d.n,0);
+  const iva_venta=days.reduce((s,d)=>s+d.iva,0);
+
+  // Costos del mes desde gastos array
+  const mesKey = mes==='abr'?'2026-04':mes==='may'?'2026-05':null;
+  const gMes = mesKey ? gastos.filter(g=>g.fecha.startsWith(mesKey)) : gastos;
+
+  const sumCat = (cat) => gMes.filter(g=>g.cat===cat).reduce((s,g)=>s+g.base*(1+g.iva_pct),0);
+
+  // Proporcional de fijos según días del mes
+  const prop = mes==='acum'?1: mes==='abr'?(8/30): (20/31);
+
+  const carne = sumCat('carne') || (ventas_neto*0.20);
+  const pan   = sumCat('pan')   || (ventas_neto*0.04);
+  const bebidas = sumCat('bebidas') || (ventas_neto*0.05);
+  const lacteos = sumCat('lacteos');
+  const makro   = sumCat('makro');
+  const packaging = sumCat('packaging');
+  const limpieza  = sumCat('limpieza') || (60*prop);
+  const marketing = sumCat('marketing') || 0;
+  const otro_var  = sumCat('otro');
+  const total_variable = carne+pan+bebidas+lacteos+makro+packaging+limpieza+marketing+otro_var;
+
+  const alquiler  = FIJOS.alquiler*prop;
+  const irpf      = FIJOS.irpf_alquiler*prop;
+  const seguro    = FIJOS.seguro*prop;
+  const gestoria  = FIJOS.gestoria*prop;
+  const luz_gas   = sumCat('luz') || (FIJOS.luz_gas*prop);
+  // Personal cost: from real gastos if loaded, else estimate by month
+  let personal;
+  if(gMes.filter(g=>g.cat==='personal').length > 0) {
+    personal = sumCat('personal');
+  } else if(mes==='abr') {
+    // Abril: Santi+Tomi no cobraron, Alan no estaba aún
+    personal = 0;
+  } else if(mes==='may') {
+    // Mayo real: Alan proporcional €444 + cash €200 + Santi €900 + Tomi €900 + cuotas autónomo €220
+    personal = 444.45 + 200 + 900 + 900 + 110 + 110;
+  } else {
+    // Acumulado estimado
+    personal = (FIJOS.santi_nomina+FIJOS.santi_autonomo+FIJOS.tomi_nomina+FIJOS.tomi_autonomo+FIJOS.alan_nomina+FIJOS.alan_ss_empresa+FIJOS.alan_cash)*prop;
+  }
+  const sumup_fee = ventas_bruto*0.0169;
+  const total_fijo = alquiler+irpf+seguro+gestoria+luz_gas+personal+sumup_fee;
+
+  const total_costos = total_variable+total_fijo;
+  const ebitda = ventas_neto - total_costos;
+  const margen = ventas_neto>0?(ebitda/ventas_neto*100):0;
+
+  return {label,dias_mes,days:days.length,ventas_bruto,ventas_neto,iva_venta,
+    carne,pan,bebidas,lacteos,makro,packaging,limpieza,marketing,otro_var,total_variable,
+    alquiler,irpf,seguro,gestoria,luz_gas,personal,sumup_fee,total_fijo,
+    total_costos,ebitda,margen};
+}
+
+function renderEERR(mes) {
+  const d=getEERRData(mes);
+  const col = d.ebitda>=0?'var(--green)':'var(--red)';
+  const isEstimado = gastos.filter(g=>{
+    const m=mes==='abr'?'2026-04':mes==='may'?'2026-05':null;
+    return m?g.fecha.startsWith(m):true;
+  }).length < 5;
+
+  document.getElementById('eerr-content').innerHTML = `
+    ${isEstimado?'<div class="alert aw" style="margin-bottom:12px"><span class="alert-icon">⚠️</span><div><strong>Costos parcialmente estimados</strong> — Cargá las facturas en el módulo Gastos para que el EERR se actualice con datos reales.</div></div>':''}
+    <div class="card">
+      <div class="card-title">📊 ${d.label} <span class="ct-badge">${d.days} días abiertos</span></div>
+      <table class="eerr-table">
+        <thead><tr><th>Concepto</th><th class="col-mes">${d.label}</th></tr></thead>
+        <tbody>
+          <tr class="section-header"><td colspan="2">INGRESOS</td></tr>
+          <tr><td>Ventas brutas (incl. IVA)</td><td class="val">${fmt(d.ventas_bruto)}</td></tr>
+          <tr class="row-sub"><td>— IVA repercutido</td><td class="val" style="color:var(--text3)">(${fmt(d.iva_venta)})</td></tr>
+          <tr class="row-total"><td>✦ Ingresos netos sin IVA</td><td class="val">${fmt(d.ventas_neto)}</td></tr>
+
+          <tr class="section-header"><td colspan="2">COSTOS VARIABLES</td></tr>
+          <tr class="row-sub"><td>Carne (Carnival) ${d.carne===d.ventas_neto*0.20?'*est.':''}</td><td class="val" style="color:var(--red)">(${fmt(d.carne)})</td></tr>
+          <tr class="row-sub"><td>Pan (Migaja) ${d.pan===d.ventas_neto*0.04?'*est.':''}</td><td class="val" style="color:var(--red)">(${fmt(d.pan)})</td></tr>
+          <tr class="row-sub"><td>Bebidas (Coca-Cola, cerveza, etc.)</td><td class="val" style="color:var(--red)">(${fmt(d.bebidas)})</td></tr>
+          ${d.lacteos>0?`<tr class="row-sub"><td>Lácteos y embutidos (TGT)</td><td class="val" style="color:var(--red)">(${fmt(d.lacteos)})</td></tr>`:''}
+          ${d.makro>0?`<tr class="row-sub"><td>Makro y varios</td><td class="val" style="color:var(--red)">(${fmt(d.makro)})</td></tr>`:''}
+          ${d.packaging>0?`<tr class="row-sub"><td>Packaging</td><td class="val" style="color:var(--red)">(${fmt(d.packaging)})</td></tr>`:''}
+          <tr class="row-sub"><td>Limpieza y fungibles</td><td class="val" style="color:var(--red)">(${fmt(d.limpieza)})</td></tr>
+          ${d.marketing>0?`<tr class="row-sub"><td>Marketing y redes</td><td class="val" style="color:var(--red)">(${fmt(d.marketing)})</td></tr>`:''}
+          <tr class="row-subtotal"><td>Subtotal costos variables</td><td class="val">(${fmt(d.total_variable)})</td></tr>
+
+          <tr class="section-header"><td colspan="2">COSTOS FIJOS</td></tr>
+          <tr class="row-sub"><td>Alquiler (base)</td><td class="val" style="color:var(--red)">(${fmt(d.alquiler)})</td></tr>
+          <tr class="row-sub"><td>IRPF retención alquiler</td><td class="val" style="color:var(--red)">(${fmt(d.irpf)})</td></tr>
+          <tr class="row-sub"><td>Seguro Mapfre (mensual)</td><td class="val" style="color:var(--red)">(${fmt(d.seguro)})</td></tr>
+          <tr class="row-sub"><td>Gestoría (Gastón Sosa)</td><td class="val" style="color:var(--red)">(${fmt(d.gestoria)})</td></tr>
+          <tr class="row-sub"><td>Luz y gas</td><td class="val" style="color:var(--red)">(${fmt(d.luz_gas)})</td></tr>
+          <tr class="row-sub"><td>Personal (Santi+Tomi nómina+autónomos · Alan nómina+cash)</td><td class="val" style="color:var(--red)">(${fmt(d.personal)})</td></tr>
+          <tr class="row-sub"><td>Comisión SumUp (~1,69%)</td><td class="val" style="color:var(--red)">(${fmt(d.sumup_fee)})</td></tr>
+          <tr class="row-subtotal"><td>Subtotal costos fijos</td><td class="val">(${fmt(d.total_fijo)})</td></tr>
+
+          <tr class="row-total"><td>TOTAL COSTOS</td><td class="val">(${fmt(d.total_costos)})</td></tr>
+
+          <tr class="row-ebitda">
+            <td>EBITDA</td>
+            <td class="val" style="color:${col};font-size:16px">${fmt(d.ebitda)} <span style="font-size:11px;font-weight:400">(${d.margen.toFixed(1)}%)</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="font-size:11px;color:var(--text3);margin-top:8px">* Costos marcados con *est. son estimaciones. Cargá las facturas reales en el módulo Gastos para actualizarlos automáticamente.</div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════
+// VENTAS
+// ══════════════════════════════════════════════════
+function setVPeriod(p) {
+  document.querySelectorAll('#page-ventas .period-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  if(p==='abr'){document.getElementById('vf-desde').value='2026-04-23';document.getElementById('vf-hasta').value='2026-04-30';}
+  else if(p==='may'){document.getElementById('vf-desde').value='2026-05-02';document.getElementById('vf-hasta').value='2026-05-21';}
+  else{document.getElementById('vf-desde').value='2026-04-23';document.getElementById('vf-hasta').value='2026-05-21';}
+  ventasUpdate();
+}
+
+function ventasUpdate() {
+  const desde=document.getElementById('vf-desde').value;
+  const hasta=document.getElementById('vf-hasta').value;
+  const data=DAILY.filter(d=>d.d>=desde&&d.d<=hasta);
+  if(!data.length)return;
+  const totB=data.reduce((s,d)=>s+d.b,0);
+  const totN=data.reduce((s,d)=>s+d.n,0);
+  const totIva=data.reduce((s,d)=>s+d.iva,0);
+  const dias=data.length;
+  const media=totB/dias;
+  const vsObj=(media-1000)/1000*100;
+
+  document.getElementById('v-bruto').textContent=fmt(totB);
+  document.getElementById('v-bruto-s').textContent=`${dias} días operativos`;
+  document.getElementById('v-neto').textContent=fmt(totN);
+  document.getElementById('v-neto-s').textContent=`${(totN/totB*100).toFixed(1)}% del bruto`;
+  document.getElementById('v-dias').textContent=dias;
+  document.getElementById('v-media').textContent=fmt(media);
+  document.getElementById('v-media-s').textContent=(vsObj>=0?'+':'')+vsObj.toFixed(1)+'% vs €1.000';
+  document.getElementById('v-media-s').className='md'+(vsObj>=0?' up':' dn');
+  document.getElementById('vm-media').className='metric'+(vsObj>=0?' good':' warn');
+  document.getElementById('v-iva').textContent=fmt(totIva);
+  document.getElementById('prod-periodo').textContent=`${desde.slice(8,10)}/${desde.slice(5,7)} – ${hasta.slice(8,10)}/${hasta.slice(5,7)}`;
+
+  // Product chart
+  const top=PRODS.slice(0,12);
+  const maxB=top[0].b;
+  document.getElementById('prod-chart').innerHTML=top.map(p=>{
+    const pct=(p.b/maxB*100).toFixed(1);
+    const col=p.cat==='Burgers'?'var(--accent)':p.cat==='Bebidas con alcohol'?'var(--blue)':p.cat==='Extras'?'var(--teal)':'var(--text3)';
+    const lbl=p.p.length>12?p.p.slice(0,12)+'…':p.p;
+    return `<div class="bar-row">
+      <span class="bar-label" style="width:90px">${lbl}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div>
+      <span class="bar-val" style="color:${col}">${fmt(p.b)}</span>
+    </div>`;
+  }).join('');
+
+  // Full ranking
+  document.getElementById('prod-ranking').innerHTML=PRODS.map((p,i)=>`
+    <div class="prod-item">
+      <div class="prod-rank">${String(i+1).padStart(2,'0')}</div>
+      <div class="prod-info">
+        <div class="prod-name">${p.p}</div>
+        <div class="prod-sub">${p.cat||'—'}</div>
+      </div>
+      <div class="prod-vals">
+        <div class="prod-bruto">${fmt(p.b)}</div>
+        <div class="prod-uds">${p.uds} uds · ${fmt(p.iva)} IVA</div>
+      </div>
+    </div>`).join('');
+
+  // Days table
+  document.getElementById('ventas-table').innerHTML=data.map(d=>{
+    const vs=((d.b-1000)/1000*100).toFixed(0);
+    const col=d.b>=1000?'bok':d.b>=600?'bwn':'bbd';
+    const fd=`${d.d.slice(8,10)}/${d.d.slice(5,7)}`;
+    return `<tr>
+      <td>${fd}</td><td style="color:var(--text3)">${DOW_FULL[dow(d.d)]}</td>
+      <td style="font-family:var(--fm)">${fmt(d.b)}</td>
+      <td style="font-family:var(--fm);color:var(--text3)">${fmt(d.n)}</td>
+      <td style="font-family:var(--fm);color:var(--amber)">${fmt(d.iva)}</td>
+      <td><span class="b ${col}">${vs>=0?'+':''}${vs}%</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function exportVentasCSV() {
+  let csv='Fecha,DiaSemana,Bruto,Neto,IVA\n';
+  DAILY.forEach(d=>{csv+=`${d.d},${DOW_FULL[dow(d.d)]},${d.b},${d.n},${d.iva}\n`;});
+  dlCSV(csv,'bighead_ventas_mes1.csv');
+}
+
+// ══════════════════════════════════════════════════
+// GASTOS
+// ══════════════════════════════════════════════════
+function addGasto() {
+  const fecha=document.getElementById('ng-fecha').value;
+  const prov=document.getElementById('ng-proveedor').value;
+  const concepto=document.getElementById('ng-concepto').value;
+  const cat=document.getElementById('ng-cat').value;
+  const base=parseFloat(document.getElementById('ng-base').value)||0;
+  const iva_pct=parseFloat(document.getElementById('ng-iva').value);
+  const pago=document.getElementById('ng-pago').value;
+  const estado=document.getElementById('ng-estado').value;
+  const notas=document.getElementById('ng-notas').value;
+  if(!fecha||!prov||!base){alert('Completá fecha, proveedor y base imponible.');return;}
+  gastos.push({id:gastoId++,fecha,prov,concepto,cat,base,iva_pct,pago,estado,notas});
+  gastos.sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  renderGastos();
+  // Update badge
+  const pend=gastos.filter(g=>g.estado!=='ok').length;
+  document.getElementById('nb-gastos').textContent=pend;
+  ['ng-proveedor','ng-concepto','ng-base','ng-notas'].forEach(id=>document.getElementById(id).value='');
+  // Switch to todos tab
+  document.querySelectorAll('#page-gastos .tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  document.querySelectorAll('#page-gastos .tab-pane').forEach((p,i)=>p.classList.toggle('active',i===0));
+  // Re-render EERR if open
+  const eerrActive=document.getElementById('page-eerr').classList.contains('active');
+  if(eerrActive) renderEERR('abr');
+}
+
+function renderGastos() {
+  const filMes=document.getElementById('gasto-filtro-mes').value;
+  const filCat=document.getElementById('gasto-filtro-cat').value;
+  let data=gastos;
+  if(filMes) data=data.filter(g=>g.fecha.startsWith(filMes));
+  if(filCat) data=data.filter(g=>g.cat===filCat);
+  const total=data.reduce((s,g)=>s+g.base*(1+g.iva_pct),0);
+  document.getElementById('gasto-total-filtrado').textContent=fmt(total,2);
+  const estadoBadge={ok:'<span class="b bok">✅ Con factura</span>',pendiente:'<span class="b bbd">⚠️ Sin factura</span>',revisión:'<span class="b bwn">🔍 Revisar</span>'};
+  const pagoBadge={tarjeta:'💳',banco:'🏦',domiciliacion:'🔄',efectivo:'💵'};
+  document.getElementById('gastos-table').innerHTML=data.length?data.map(g=>{
+    const total_g=g.base*(1+g.iva_pct);
+    const iva_g=g.base*g.iva_pct;
+    const fd=`${g.fecha.slice(8,10)}/${g.fecha.slice(5,7)}`;
+    return `<tr>
+      <td>${fd}</td>
+      <td><strong>${g.prov}</strong></td>
+      <td>${g.concepto||'—'}</td>
+      <td>${CAT_LABELS[g.cat]||g.cat}</td>
+      <td style="font-family:var(--fm)">${fmt(g.base,2)}</td>
+      <td style="font-family:var(--fm);color:var(--amber)">${iva_g>0?fmt(iva_g,2):'—'}</td>
+      <td style="font-family:var(--fm);font-weight:600">${fmt(total_g,2)}</td>
+      <td title="${g.pago}">${pagoBadge[g.pago]||g.pago}</td>
+      <td>${estadoBadge[g.estado]||g.estado}</td>
+      <td><button class="btn btn-sm btn-icon" onclick="deleteGasto(${g.id})" title="Eliminar">×</button></td>
+    </tr>`;
+  }).join(''):
+  '<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:24px">Sin gastos en este filtro</td></tr>';
+}
+
+function deleteGasto(id) {
+  if(!confirm('¿Eliminar este gasto?'))return;
+  gastos=gastos.filter(g=>g.id!==id);
+  renderGastos();
+}
+
+function exportGastos() {
+  let csv='Fecha,Proveedor,Concepto,Categoría,Base,TipoIVA,CuotaIVA,Total,FormaPago,Estado\n';
+  gastos.forEach(g=>{
+    const iva_g=(g.base*g.iva_pct).toFixed(2);
+    const total_g=(g.base*(1+g.iva_pct)).toFixed(2);
+    csv+=`${g.fecha},"${g.prov}","${g.concepto}",${g.cat},${g.base.toFixed(2)},${(g.iva_pct*100).toFixed(0)}%,${iva_g},${total_g},${g.pago},${g.estado}\n`;
+  });
+  dlCSV(csv,'bighead_gastos.csv');
+}
+
+// ══════════════════════════════════════════════════
+// CAJA
+// ══════════════════════════════════════════════════
+function calcCajaDiff() {
+  const ef=parseFloat(document.getElementById('caja-efectivo').value)||0;
+  const su=parseFloat(document.getElementById('caja-sumup').value)||0;
+  if(ef||su) {
+    const dif=ef-su;
+    const el=document.getElementById('caja-diff-val');
+    el.textContent=fmt(dif,2);
+    el.style.color=Math.abs(dif)<5?'var(--green)':Math.abs(dif)<20?'var(--amber)':'var(--red)';
+    document.getElementById('caja-diff-display').style.display='block';
+  }
+}
+
+function addCierre() {
+  const fecha=document.getElementById('caja-fecha').value;
+  const efectivo=parseFloat(document.getElementById('caja-efectivo').value)||0;
+  const sumup=parseFloat(document.getElementById('caja-sumup').value)||0;
+  const notas=document.getElementById('caja-notas').value;
+  if(!fecha)return;
+  cierres.unshift({fecha,efectivo,sumup,dif:efectivo-sumup,notas});
+  renderCaja();
+  document.getElementById('caja-efectivo').value='';
+  document.getElementById('caja-sumup').value='';
+  document.getElementById('caja-notas').value='';
+  document.getElementById('caja-diff-display').style.display='none';
+}
+
+function renderCaja() {
+  if(!cierres.length){document.getElementById('caja-table').innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:24px">Sin cierres registrados</td></tr>';return;}
+  document.getElementById('caja-table').innerHTML=cierres.map(c=>{
+    const col=Math.abs(c.dif)<5?'bok':Math.abs(c.dif)<20?'bwn':'bbd';
+    const fd=`${c.fecha.slice(8,10)}/${c.fecha.slice(5,7)}`;
+    return `<tr>
+      <td>${fd}</td>
+      <td style="font-family:var(--fm)">${fmt(c.efectivo,2)}</td>
+      <td style="font-family:var(--fm)">${fmt(c.sumup,2)}</td>
+      <td><span class="b ${col}">${c.dif>=0?'+':''}${fmt(c.dif,2)}</span></td>
+      <td style="color:var(--text3)">${c.notas||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════
+// IVA
+// ══════════════════════════════════════════════════
+function showIVAQuarter(q,el) {
+  document.querySelectorAll('#page-iva .month-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  // Only Q2 has real data for now
+}
+
+function addIVACompra() {
+  const prov=document.getElementById('iva-prov').value;
+  const fecha=document.getElementById('iva-fecha').value;
+  const base=parseFloat(document.getElementById('iva-base-in').value)||0;
+  const tipo=parseFloat(document.getElementById('iva-tipo-in').value);
+  if(!prov||!base)return;
+  ivaCompras.push({prov,fecha,base,tipo});
+  renderIVATable();
+  document.getElementById('iva-prov').value='';
+  document.getElementById('iva-base-in').value='';
+}
+
+function renderIVATable() {
+  let total=0;
+  document.getElementById('iva-compras-table').innerHTML=ivaCompras.map((r,i)=>{
+    const cuota=r.base*r.tipo;
+    total+=cuota;
+    const fd=r.fecha?`${r.fecha.slice(8,10)}/${r.fecha.slice(5,7)}/${r.fecha.slice(2,4)}`:'—';
+    return `<tr>
+      <td>${r.prov}</td><td>${fd}</td>
+      <td style="font-family:var(--fm)">${fmt(r.base,2)}</td>
+      <td>${(r.tipo*100).toFixed(0)}%</td>
+      <td style="font-family:var(--fm);color:var(--amber)">${fmt(cuota,2)}</td>
+      <td><button class="btn btn-sm btn-icon" onclick="ivaCompras.splice(${i},1);renderIVATable()">×</button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('iva-sop-total').textContent=fmt(total,2);
+  const ivaV=DAILY.reduce((s,d)=>s+d.iva,0);
+  const pagar=Math.max(0,ivaV-total);
+  document.getElementById('iva-compra').textContent=fmt(total,0);
+  document.getElementById('iva-pagar').textContent=fmt(pagar,0);
+  document.getElementById('iva-reservar').textContent=fmt(pagar,0);
+}
+
+function exportIVA() {
+  let csv='Proveedor,Fecha,Base,TipoIVA,CuotaIVA\n';
+  ivaCompras.forEach(r=>{csv+=`"${r.prov}",${r.fecha},${r.base.toFixed(2)},${(r.tipo*100).toFixed(0)}%,${(r.base*r.tipo).toFixed(2)}\n`;});
+  const ivaV=DAILY.reduce((s,d)=>s+d.iva,0);
+  csv+=`\nIVA REPERCUTIDO TOTAL (SumUp),,,, ${ivaV.toFixed(2)}\n`;
+  dlCSV(csv,'bighead_iva_q2_2026.csv');
+}
+
+// ══════════════════════════════════════════════════
+// STOCK
+// ══════════════════════════════════════════════════
+function renderStock() {
+  let cero=0,bajo=0,valor=0;
+  document.getElementById('stock-items').innerHTML=stockItems.map((s,i)=>{
+    const pct=s.minimo>0?Math.min(100,s.actual/s.minimo*100):100;
+    const col=s.actual<=0?'var(--red)':s.actual<s.minimo?'var(--amber)':'var(--green)';
+    const estado=s.actual<=0?'bbd':s.actual<s.minimo?'bwn':'bok';
+    const txt=s.actual<=0?'Sin stock':s.actual<s.minimo?'Stock bajo':'OK';
+    const dias=s.consumo>0?(s.actual/s.consumo).toFixed(1):—;
+    if(s.actual<=0) cero++; else if(s.actual<s.minimo) bajo++;
+    valor+=s.actual*s.costo;
+    return `<div class="stock-item">
+      <div>
+        <div style="font-weight:500">${s.nombre}</div>
+        <div class="stock-minbar"><div class="stock-minbar-fill" style="width:${pct}%;background:${col}"></div></div>
+        <div style="font-size:10px;color:var(--text3)">Mín: ${s.minimo} ${s.unidad}</div>
+      </div>
+      <div>
+        <input type="number" value="${s.actual}" min="0" step="0.5" class="form-input"
+          style="width:80px;font-family:var(--fm);text-align:right;padding:5px 8px"
+          onchange="stockItems[${i}].actual=parseFloat(this.value)||0;renderStock()">
+        <span style="font-size:11px;color:var(--text3);margin-left:4px">${s.unidad}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text3)">${s.minimo} ${s.unidad}</div>
+      <div style="font-size:12px;color:var(--text3)">${s.consumo>0?`~${(s.actual/s.consumo).toFixed(1)} días`:'—'}</div>
+      <div><span class="b ${estado}">${txt}</span></div>
+    </div>`;
+  }).join('');
+  document.getElementById('stock-cero').textContent=cero;
+  document.getElementById('stock-bajo').textContent=bajo;
+  document.getElementById('stock-valor').textContent=fmt(valor,0);
+}
+
+function addStockItem() {
+  const nombre=prompt('Nombre del producto:');
+  if(!nombre)return;
+  const unidad=prompt('Unidad (kg, uds, L, cajas):','uds')||'uds';
+  const minimo=parseFloat(prompt('Stock mínimo de seguridad:','0'))||0;
+  const costo=parseFloat(prompt('Costo por unidad €:','0'))||0;
+  const consumo=parseFloat(prompt('Consumo estimado por día:','0'))||0;
+  stockItems.push({nombre,unidad,actual:0,minimo,costo,consumo});
+  renderStock();
+}
+
+// ══════════════════════════════════════════════════
+// INVERSORES
+// ══════════════════════════════════════════════════
+function addRetorno() {
+  const socio=document.getElementById('ret-socio').value;
+  const fecha=document.getElementById('ret-fecha').value;
+  const monto=parseFloat(document.getElementById('ret-monto').value)||0;
+  const concepto=document.getElementById('ret-concepto').value;
+  if(!monto||!fecha)return;
+  retornos.unshift({socio,fecha,monto,concepto});
+  renderRetornos();
+  document.getElementById('ret-monto').value='';
+  document.getElementById('ret-concepto').value='';
+}
+
+function renderRetornos() {
+  const totales={'Santi':0,'Tomi':0,'Felo / Andrés / Dudu':0};
+  retornos.forEach(r=>{if(totales[r.socio]!==undefined)totales[r.socio]+=r.monto;});
+  ['santi','tomi','felo'].forEach((k,i)=>{
+    const socio=['Santi','Tomi','Felo / Andrés / Dudu'][i];
+    const el=document.getElementById(`ret-${k}-total`);
+    if(el){el.textContent=fmt(totales[socio]);el.style.color=totales[socio]>0?'var(--green)':'var(--text3)';}
+  });
+  if(!retornos.length){document.getElementById('retornos-table').innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:20px">Sin retornos registrados</td></tr>';return;}
+  document.getElementById('retornos-table').innerHTML=retornos.map(r=>`
+    <tr>
+      <td><strong>${r.socio}</strong></td>
+      <td>${r.fecha.slice(8,10)}/${r.fecha.slice(5,7)}/${r.fecha.slice(0,4)}</td>
+      <td style="font-family:var(--fm);color:var(--green)">${fmt(r.monto,2)}</td>
+      <td>${r.concepto||'—'}</td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════════
+// UTILS EXPORT
+// ══════════════════════════════════════════════════
+function dlCSV(csv,filename) {
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  a.click();
+}
+
+function exportEERR() {
+  const meses=['abr','may'];
+  let csv='Concepto,Abril 2026,Mayo 2026 (parcial)\n';
+  const cols=meses.map(m=>getEERRData(m));
+  const rows=[
+    ['Ventas brutas',...cols.map(c=>c.ventas_bruto.toFixed(2))],
+    ['Ingresos netos sin IVA',...cols.map(c=>c.ventas_neto.toFixed(2))],
+    ['Carne',...cols.map(c=>(-c.carne).toFixed(2))],
+    ['Pan',...cols.map(c=>(-c.pan).toFixed(2))],
+    ['Bebidas',...cols.map(c=>(-c.bebidas).toFixed(2))],
+    ['Lácteos y embutidos',...cols.map(c=>(-c.lacteos).toFixed(2))],
+    ['Makro y varios',...cols.map(c=>(-c.makro).toFixed(2))],
+    ['Packaging',...cols.map(c=>(-c.packaging).toFixed(2))],
+    ['Limpieza',...cols.map(c=>(-c.limpieza).toFixed(2))],
+    ['Total variable',...cols.map(c=>(-c.total_variable).toFixed(2))],
+    ['Alquiler',...cols.map(c=>(-c.alquiler).toFixed(2))],
+    ['IRPF alquiler',...cols.map(c=>(-c.irpf).toFixed(2))],
+    ['Seguro',...cols.map(c=>(-c.seguro).toFixed(2))],
+    ['Gestoría',...cols.map(c=>(-c.gestoria).toFixed(2))],
+    ['Luz y gas',...cols.map(c=>(-c.luz_gas).toFixed(2))],
+    ['Personal (Alan+Aldana)',...cols.map(c=>(-c.personal).toFixed(2))],
+    ['SumUp comisión',...cols.map(c=>(-c.sumup_fee).toFixed(2))],
+    ['Total fijo',...cols.map(c=>(-c.total_fijo).toFixed(2))],
+    ['EBITDA',...cols.map(c=>c.ebitda.toFixed(2))],
+    ['Margen EBITDA %',...cols.map(c=>c.margen.toFixed(1)+'%')],
+  ];
+  rows.forEach(r=>{csv+=r.join(',')+'\n';});
+  dlCSV(csv,'bighead_eerr.csv');
+}
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  // Set dates
+  const hoy=new Date().toISOString().slice(0,10);
+  ['caja-fecha','ret-fecha','iva-fecha','iva-fch','ng-fecha','ret-fecha'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value=hoy;
+  });
+  // Initial renders
+  dashUpdate();
+  renderGastos();
+  renderStock();
+  renderIVATable();
+  renderEERR('abr');
+});
+setTimeout(()=>{dashUpdate();},150);
+
+// ═══════════════════════════════════════════
+// INGREDIENTES Y ESCANDALLOS DINÁMICOS
+// ═══════════════════════════════════════════
+let INGREDIENTES = [
+  {id:'carne',nombre:'Carne (burger 180g)',unidad:'kg',pactado:13.55,actual:13.55,hist:[13.20,13.35,13.55]},
+  {id:'pan',nombre:'Pan burger',unidad:'ud',pactado:0.60,actual:0.60,hist:[0.58,0.60,0.60]},
+  {id:'queso',nombre:'Queso cheddar',unidad:'kg',pactado:8.22,actual:8.22,hist:[7.90,8.10,8.22]},
+  {id:'bacon_ing',nombre:'Bacon (loncha)',unidad:'kg',pactado:7.91,actual:7.91,hist:[7.50,7.80,7.91]},
+  {id:'pepper_salsa',nombre:'Salsa pepper',unidad:'kg',pactado:4.50,actual:4.50,hist:[4.50,4.50,4.50]},
+  {id:'patata',nombre:'Patata McCain',unidad:'kg',pactado:2.40,actual:2.40,hist:[2.20,2.30,2.40]},
+  {id:'cerveza',nombre:'Cerveza Estrella',unidad:'L',pactado:2.50,actual:2.50,hist:[2.40,2.50,2.50]},
+  {id:'pack',nombre:'Packaging (ud)',unidad:'ud',pactado:0.37,actual:0.37,hist:[0.35,0.37,0.37]},
+  {id:'lechuga',nombre:'Lechuga / verdura',unidad:'kg',pactado:2.80,actual:2.80,hist:[2.60,2.80,2.80]},
+  {id:'mayonesa',nombre:'Mayonesa/salsas',unidad:'kg',pactado:3.20,actual:3.20,hist:[3.00,3.20,3.20]},
+];
+
+const PLATOS = [
+  {nombre:'Bacon',pvp:13.50,emoji:'🥓',ings:[{id:'carne',g:180},{id:'pan',g:1},{id:'bacon_ing',g:50},{id:'queso',g:30},{id:'lechuga',g:15},{id:'mayonesa',g:20},{id:'pack',g:1}]},
+  {nombre:'Royale',pvp:13.20,emoji:'👑',ings:[{id:'carne',g:180},{id:'pan',g:1},{id:'queso',g:30},{id:'lechuga',g:25},{id:'mayonesa',g:20},{id:'pack',g:1}]},
+  {nombre:'Pepper',pvp:13.90,emoji:'🌶️',ings:[{id:'carne',g:180},{id:'pan',g:1},{id:'pepper_salsa',g:30},{id:'queso',g:30},{id:'lechuga',g:15},{id:'pack',g:1}]},
+  {nombre:'Cheese',pvp:12.50,emoji:'🧀',ings:[{id:'carne',g:180},{id:'pan',g:1},{id:'queso',g:50},{id:'lechuga',g:15},{id:'mayonesa',g:15},{id:'pack',g:1}]},
+  {nombre:'Baby',pvp:9.50,emoji:'🍼',ings:[{id:'carne',g:100},{id:'pan',g:1},{id:'queso',g:20},{id:'lechuga',g:10},{id:'pack',g:1}]},
+  {nombre:'Kesito',pvp:5.50,emoji:'🧀',ings:[{id:'queso',g:80},{id:'pack',g:1}]},
+];
+
+function getIngPrice(id) {
+  const ing = INGREDIENTES.find(i=>i.id===id);
+  return ing ? ing.actual : 0;
+}
+
+function calcFoodCost(plato) {
+  return plato.ings.reduce((total, ing) => {
+    const ingData = INGREDIENTES.find(i=>i.id===ing.id);
+    if(!ingData) return total;
+    const isWeight = ingData.unidad==='kg' || ingData.unidad==='L';
+    const qty = isWeight ? ing.g/1000 : ing.g;
+    return total + ingData.actual * qty;
+  }, 0);
+}
+
+function renderEscandallos() {
+  // Platos cards
+  document.getElementById('escandallos-grid').innerHTML = PLATOS.map(p => {
+    const fc = calcFoodCost(p);
+    const margen = p.pvp - fc;
+    const fcPct = (fc/p.pvp*100).toFixed(1);
+    const fcBadge = fcPct < 30 ? 'bok' : fcPct < 38 ? 'bwn' : 'bbd';
+    const hasAlert = INGREDIENTES.some(ing => {
+      const used = p.ings.find(i=>i.id===ing.id);
+      return used && ing.actual > ing.pactado * 1.05;
+    });
+    const ingList = p.ings.map(i=>{
+      const d=INGREDIENTES.find(x=>x.id===i.id);
+      return d ? `${d.nombre.split(' ')[0]} ${i.g>1?i.g+(d.unidad==='ud'?'ud':'g'):''}` : '';
+    }).filter(Boolean).join(' · ');
+    return `<div class="esc-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <div><div class="esc-name">${p.emoji} ${p.nombre}</div></div>
+        <div class="esc-pvp">€${p.pvp.toFixed(2)}</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">
+        <span class="b ${fcBadge}">FC ${fcPct}%</span>
+        <span class="esc-fc">Costo: €${fc.toFixed(2)} · Margen: €${margen.toFixed(2)}</span>
+      </div>
+      <div class="esc-ing">${ingList}</div>
+      ${hasAlert ? '<div class="esc-alert">⚠️ Ingrediente sobre precio pactado</div>' : ''}
+    </div>`;
+  }).join('');
+
+  // Precios table
+  document.getElementById('ing-precios-table').innerHTML = INGREDIENTES.map((ing, i) => {
+    const variacion = ((ing.actual - ing.pactado) / ing.pactado * 100).toFixed(1);
+    const varBadge = Math.abs(parseFloat(variacion)) < 2 ? 'bok' : parseFloat(variacion) > 5 ? 'bbd' : 'bwn';
+    const maxH = Math.max(...ing.hist, ing.actual);
+    const bars = [...ing.hist, ing.actual].map((h, idx, arr) => {
+      const hp = (h/maxH*36).toFixed(0);
+      const col = idx < arr.length-1 ? 'var(--blue)' : 'var(--amber)';
+      return `<div class="ph-bar" style="height:${hp}px;background:${col}"></div>`;
+    }).join('');
+    return `<tr>
+      <td><strong>${ing.nombre}</strong><br><span style="font-size:10px;color:var(--t2)">${ing.unidad}</span></td>
+      <td style="font-family:var(--fm)">€${ing.pactado.toFixed(2)}/${ing.unidad}</td>
+      <td><input type="number" value="${ing.actual}" step="0.01" class="form-input" style="width:95px;font-family:var(--fm);padding:5px 8px;font-size:12px"
+        onchange="INGREDIENTES[${i}].actual=parseFloat(this.value)||0;INGREDIENTES[${i}].hist.push(parseFloat(this.value)||0);renderEscandallos()"></td>
+      <td><span class="b ${varBadge}">${variacion>=0?'+':''}${variacion}%</span></td>
+      <td><div class="price-hist">${bars}</div></td>
+    </tr>`;
+  }).join('');
+
+  // Alertas
+  const alertas = INGREDIENTES.filter(ing => ing.actual > ing.pactado * 1.02);
+  document.getElementById('precio-alertas').innerHTML = alertas.length ?
+    alertas.map(ing => {
+      const variacion = ((ing.actual - ing.pactado) / ing.pactado * 100).toFixed(1);
+      const platoImpact = PLATOS.filter(p => p.ings.find(i=>i.id===ing.id)).map(p=>p.nombre).join(', ');
+      return `<div style="padding:12px;border-radius:8px;margin-bottom:8px;background:var(--card2);border:1px solid var(--border);border-left:3px solid var(--amber)">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px">⚠️ ${ing.nombre} +${variacion}% sobre precio pactado</div>
+        <div style="font-size:12px;color:var(--t2)">Pactado: €${ing.pactado.toFixed(2)}/${ing.unidad} → Actual: €${ing.actual.toFixed(2)}/${ing.unidad}<br>Platos impactados: ${platoImpact || '—'}</div>
+      </div>`;
+    }).join('') :
+    '<div class="alert ag"><span class="ai">✅</span><div><strong>Sin alertas de precio</strong> — Todos los ingredientes están dentro del precio pactado.</div></div>';
+}
+
+// ═══════════════════════════════════════════
+// OCR CON IA
+// ═══════════════════════════════════════════
+let ocrHistory = [];
+
+function handleOCRFile(input) {
+  const file = input.files[0];
+  if(!file) return;
+  processOCRFile(file);
+}
+
+function handleOCRDrop(e) {
+  e.preventDefault();
+  document.getElementById('ocr-drop').classList.remove('dragging');
+  const file = e.dataTransfer.files[0];
+  if(file) processOCRFile(file);
+}
+
+function processOCRFile(file) {
+  const preview = document.getElementById('ocr-preview');
+  preview.innerHTML = '<div style="text-align:center;padding:20px"><div class="ocr-spinner"></div><div style="font-size:12px;color:var(--t2)">Leyendo factura con IA...</div></div>';
+  document.getElementById('ocr-result-card').style.display = 'none';
+  const reader = new FileReader();
+  reader.onload = async(e) => {
+    const b64 = e.target.result.split(',')[1];
+    const mime = file.type || 'image/jpeg';
+    if(mime.startsWith('image/')) {
+      preview.innerHTML = `<img src="${e.target.result}" style="max-width:100%;max-height:200px;border-radius:8px;border:1px solid var(--border);margin-bottom:8px">`;
+    } else {
+      preview.innerHTML = '';
+    }
+    await callOCR(b64, mime);
+  };
+  reader.readAsDataURL(file);
+}
+
+async function callOCR(b64, mime) {
+  const card = document.getElementById('ocr-result-card');
+  const preview = document.getElementById('ocr-preview');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 800,
+        messages: [{role:'user', content:[
+          {type:'image', source:{type:'base64', media_type:mime, data:b64}},
+          {type:'text', text:`Analizá esta factura/ticket y extraé los datos. Respondé SOLO con JSON válido sin texto adicional:
+{"proveedor":"nombre","fecha":"YYYY-MM-DD","base_imponible":0.00,"tipo_iva":0.10,"total_con_iva":0.00,"concepto":"descripción breve","categoria":"carne|pan|bebidas|lacteos|makro|packaging|limpieza|personal|alquiler|seguro|gestoria|luz|otro"}
+Si no podés leer un campo ponelo null. tipo_iva debe ser 0, 0.04, 0.10 o 0.21.`}
+        ]}]
+      })
+    });
+    const data = await res.json();
+    const txt = data.content?.[0]?.text || '{}';
+    let parsed;
+    try { parsed = JSON.parse(txt.replace(/```json|```/g,'').trim()); }
+    catch { parsed = {}; }
+    document.getElementById('ocr-prov').value = parsed.proveedor || '';
+    document.getElementById('ocr-fecha').value = parsed.fecha || new Date().toISOString().slice(0,10);
+    document.getElementById('ocr-base').value = parsed.base_imponible || '';
+    document.getElementById('ocr-iva').value = parsed.tipo_iva || 0.10;
+    document.getElementById('ocr-concepto').value = parsed.concepto || '';
+    if(parsed.categoria) document.getElementById('ocr-cat').value = parsed.categoria;
+    calcOCRTotal();
+    card.style.display = 'block';
+  } catch(err) {
+    if(!document.getElementById('ocr-preview').innerHTML.includes('img')) {
+      document.getElementById('ocr-preview').innerHTML = `<div class="alert ar"><span class="ai">❌</span><div><strong>Error al procesar</strong>${err.message}. Completá los datos manualmente.</div></div>`;
+    }
+    card.style.display = 'block';
+    document.getElementById('ocr-fecha').value = new Date().toISOString().slice(0,10);
+  }
+}
+
+function calcOCRTotal() {
+  const base = parseFloat(document.getElementById('ocr-base').value) || 0;
+  const tipo = parseFloat(document.getElementById('ocr-iva').value) || 0;
+  document.getElementById('ocr-total').value = (base*(1+tipo)).toFixed(2);
+}
+
+function confirmOCR() {
+  const prov = document.getElementById('ocr-prov').value;
+  const fecha = document.getElementById('ocr-fecha').value;
+  const cat = document.getElementById('ocr-cat').value;
+  const base = parseFloat(document.getElementById('ocr-base').value) || 0;
+  const iva_pct = parseFloat(document.getElementById('ocr-iva').value) || 0;
+  const concepto = document.getElementById('ocr-concepto').value;
+  if(!prov || !base) { alert('Completá al menos proveedor y base imponible.'); return; }
+  gastos.push({id: gastoId++, fecha, prov, concepto, cat, base, iva_pct, pago:'banco', estado:'ok', notas:'Cargado via OCR IA'});
+  gastos.sort((a,b) => b.fecha.localeCompare(a.fecha));
+  ocrHistory.unshift({prov, fecha, base, iva: base*iva_pct, metodo:'IA'});
+  document.getElementById('ocr-history').innerHTML = ocrHistory.map(r =>
+    `<tr><td>${r.fecha.slice(8,10)}/${r.fecha.slice(5,7)}</td><td>${r.prov}</td><td style="font-family:var(--fm)">${fmt(r.base,2)}</td><td style="font-family:var(--fm);color:var(--amber)">${fmt(r.iva,2)}</td><td><span class="b bok">IA</span></td></tr>`
+  ).join('');
+  updateBadge();
+  resetOCR();
+  alert('✅ Gasto cargado en el módulo Gastos. El EERR se actualizará automáticamente.');
+}
+
+function resetOCR() {
+  document.getElementById('ocr-result-card').style.display = 'none';
+  document.getElementById('ocr-preview').innerHTML = '';
+  document.getElementById('ocr-file').value = '';
+}
+
+// ═══════════════════════════════════════════
+// BI CHARTS
+// ═══════════════════════════════════════════
+function renderBI() {
+  // Main chart - by month
+  const meses = [
+    {label:'ABR', n: DAILY.filter(d=>d.d.startsWith('2026-04')).reduce((s,d)=>s+d.n,0), costos:7200},
+    {label:'MAY (al 21)', n: DAILY.filter(d=>d.d.startsWith('2026-05')).reduce((s,d)=>s+d.n,0), costos:15600},
+  ];
+  meses.forEach(m => m.ebitda = Math.max(0, m.n - m.costos));
+  const maxV = Math.max(...meses.map(m => m.n));
+  document.getElementById('bi-main-chart').innerHTML = `
+    <div class="bi-bar-group">
+      ${meses.map(m => {
+        const hn = (m.n/maxV*120).toFixed(0);
+        const hc = (m.costos/maxV*120).toFixed(0);
+        const he = (m.ebitda/maxV*120).toFixed(0);
+        return `<div style="flex:1;display:flex;gap:3px;align-items:flex-end">
+          <div class="bi-bar" style="height:${hn}px;background:var(--green)" title="Ingresos netos ${fmt(m.n)}"></div>
+          <div class="bi-bar" style="height:${hc}px;background:var(--red)" title="Costos est. ${fmt(m.costos)}"></div>
+          <div class="bi-bar" style="height:${he}px;background:var(--amber)" title="EBITDA ${fmt(m.ebitda)}"></div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="bi-labels">${meses.map(m=>`<div class="bi-label">${m.label}<br>${fmt(m.n)} neto</div>`).join('')}</div>`;
+
+  // Mix chart
+  const cats = {Burgers:0, Extras:0, Bebidas:0, Refrescos:0, Merch:0};
+  PRODS.forEach(p => {
+    const c = p.cat === 'Bebidas con alcohol' ? 'Bebidas' : p.cat;
+    if(cats[c] !== undefined) cats[c] += p.b;
+  });
+  const totMix = Object.values(cats).reduce((a,b)=>a+b,0);
+  const catCols = {Burgers:'var(--amber)',Extras:'var(--teal)',Bebidas:'var(--blue)',Refrescos:'var(--purple)',Merch:'var(--t2)'};
+  document.getElementById('bi-mix-chart').innerHTML = Object.entries(cats).map(([cat,val]) => {
+    const pct = (val/totMix*100).toFixed(1);
+    return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+      <span style="font-size:10px;color:var(--t2);width:72px;text-align:right;font-family:var(--fm)">${cat}</span>
+      <div style="flex:1;height:18px;background:rgba(255,255,255,.03);border-radius:4px;overflow:hidden">
+        <div style="width:${pct}%;height:100%;background:${catCols[cat]};border-radius:4px;transition:width .5s ease"></div>
+      </div>
+      <span style="font-size:11px;font-family:var(--fm);min-width:50px;color:${catCols[cat]}">${pct}%</span>
+    </div>`;
+  }).join('');
+
+  // DoW table
+  const dm = {};
+  DAILY.forEach(d => {
+    if(!dm[d.dow]) dm[d.dow] = {s:0,c:0,vals:[]};
+    dm[d.dow].s += d.b; dm[d.dow].c++; dm[d.dow].vals.push(d.b);
+  });
+  const dowNames = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  document.getElementById('bi-dow-table').innerHTML = [1,2,3,4,5,6].map(i => {
+    if(!dm[i]) return `<tr><td>${dowNames[i]}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
+    const avg = dm[i].s/dm[i].c;
+    const badge = avg>=1500?'bok':avg>=1000?'bwn':'bbd';
+    return `<tr>
+      <td><strong>${dowNames[i]}</strong></td>
+      <td style="font-family:var(--fm)">${dm[i].c}</td>
+      <td><span class="b ${badge}" style="font-family:var(--fm)">${fmt(avg)}</span></td>
+      <td style="font-family:var(--fm);color:var(--t2)">${fmt(Math.min(...dm[i].vals))}</td>
+      <td style="font-family:var(--fm);color:var(--t2)">${fmt(Math.max(...dm[i].vals))}</td>
+      <td style="font-family:var(--fm)">${fmt(dm[i].s)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// HELPERS / OVERRIDES
+// ═══════════════════════════════════════════
+// Extend existing goTo with new pages
+// Updated goTo with all pages
+function goTo(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const page = document.getElementById('page-'+id);
+  if(!page) return;
+  page.classList.add('active');
+  if(el) el.classList.add('active');
+  const renders = {
+    dashboard: dashUpdate,
+    ventas: ventasUpdate,
+    eerr: () => renderEERR('abr'),
+    gastos: renderGastos,
+    stock: renderStock,
+    escandallos: renderEscandallos,
+    iva: renderIVATable,
+    bi: renderBI,
+    ocr: () => {},
+    caja: () => {},
+    inversores: () => {},
+    proveedores: () => {},
+    recomendaciones: () => {},
+  };
+  if(renders[id]) renders[id]();
+}
+
+function showST(pg, tab, idx, el) {
+  const p = document.getElementById('page-'+pg);
+  p.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  p.querySelectorAll('.stpane').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  else { const tabs = p.querySelectorAll('.stab'); if(tabs[idx]) tabs[idx].classList.add('active'); }
+  const panes = p.querySelectorAll('.stpane');
+  if(panes[idx]) panes[idx].classList.add('active');
+}
+
+function updateBadge() {
+  const pend = gastos.filter(g=>g.estado!=='ok').length;
+  const el = document.getElementById('nb-gastos');
+  if(el) el.textContent = pend;
+}
+
+// Auto-init new modules
+const _origInit = window.onload;
+setTimeout(() => {
+  renderEscandallos();
+  renderBI();
+  updateBadge();
+}, 300);
+
+
+// EERR month alias
+function showMes(m, el) {
+  document.querySelectorAll('#page-eerr .month-tab, #page-eerr .mtab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  renderEERR(m);
+}
+
+
+// Alias showTab -> showST for backward compat
+function showTab(pg, tab, el) {
+  const panes_map = {
+    'gastos': {'todos':0,'pendientes':1,'cargar':2},
+    'escandallos': {'platos':0,'precios':1,'alertas':2},
+    'facturas': {'registro':0,'pendientes':1,'banco':2},
+  };
+  const idx = panes_map[pg] ? (panes_map[pg][tab] || 0) : 0;
+  showST(pg, tab, idx, el);
+}
+
+
+function setVP(p,el){ setVPeriod(p); if(el){document.querySelectorAll('#page-ventas .prd-btn').forEach(b=>b.classList.remove('on'));el.classList.add('on');} }
+
+</script>
